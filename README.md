@@ -11,9 +11,10 @@ Einwilligungsverwaltung für REDAXO: eine neutrale, barrierefreie Web Component 
 - **Conversions ohne Code:** „Wenn Klick auf … dann melde Anfrage“ – der Aufruf je Anbieter kommt aus der Vorlage.
 - **2-Klick-Platzhalter** für Videos, Karten und Social-Media-Einbettungen; `<oembed>`-Tags aus CKEditor 5 und TinyMCE werden automatisch gesperrt.
 - **Hinweis nur, wenn nötig:** Sind nur Einbettungen mit Platzhalter aktiv (YouTube, Vimeo, Karten …), erscheint kein Hinweis beim Seitenaufruf – die Einwilligung holt der Platzhalter ein, vorher lädt nichts.
-- **Protokoll** ohne IP-Adresse und User-Agent, mit Schnappschuss dessen, was zur Auswahl stand.
+- **Erste Ebene konkret:** Zwecke, Zahl der Anbieter und Drittländer in einem Satz unter dem Einleitungstext; je Dienst „Verarbeitung außerhalb der EU/des EWR“.
+- **Protokoll** ohne IP-Adresse und User-Agent, standardmäßig ohne ID im Cookie, mit Schnappschuss dessen, was zur Auswahl stand und wie es angezeigt wurde (Texte, Darstellung); auch „Inhalt einmal laden“ wird vermerkt, Fehlgeschlagenes nachgereicht.
 - **Design-Editor** mit Live-Vorschau, Dark Mode und Kontrastprüfung; Gestaltung über CSS Custom Properties.
-- **Barrierefrei:** natives `<dialog>`, Fokusführung, Tastaturbedienung, `prefers-reduced-motion`, `forced-colors`.
+- **Barrierefrei:** natives `<dialog>`, Fokusführung, Tastaturbedienung, Fokus wird nicht verdeckt (WCAG 2.2 SC 2.4.11), `prefers-reduced-motion`, `forced-colors`.
 
 ## In fünf Minuten
 
@@ -41,9 +42,47 @@ Solange kein einwilligungspflichtiger Dienst aktiv ist, sehen Besucher keinen Hi
 
 REDAXO ≥ 5.18, PHP ≥ 8.2. Optional: YRewrite liefert die Domains, das Cronjob-AddOn bereinigt das Protokoll, WriteAssist übersetzt Sprachfelder per Klick.
 
-## Hinweis
+## Rechtlicher Rahmen
 
-Das AddOn ist ein Werkzeug und ersetzt keine Rechtsberatung. Vorlagen sind sorgfältig geprüft, Anbieter ändern Cookies und Laufzeiten aber ohne Ankündigung.
+> **Keine Rechtsberatung.** Consent Kit ist ein Werkzeug. Für die Einrichtung der konkreten Website – welche Dienste,
+> welche Texte, welche Gruppen – sind Agentur, Entwickler und Betreiber verantwortlich. **Lassen Sie die Einrichtung von
+> einer Rechtsanwältin bzw. einem Rechtsanwalt oder Ihrer bzw. Ihrem Datenschutzbeauftragten prüfen.**
+
+Umgesetzt nach diesen Vorgaben und Empfehlungen (Stand November 2026; dieselben Quellen wie im gemeinsamen Kern
+[KLXM/consent_kit_base](https://github.com/KLXM/consent_kit_base#rechtlicher-rahmen), Abgleich im Einzelnen:
+[consent_kit/docs/rechtliches.md](https://github.com/KLXM/consent_kit/blob/main/docs/rechtliches.md)):
+
+| Quelle | Was daraus umgesetzt ist |
+|---|---|
+| **§ 25 TDDDG** (früher TTDSG), Art. 5 Abs. 3 ePrivacy-Richtlinie | Kein Zugriff auf das Endgerät vor der Einwilligung: keine Cookies, kein Speicher, kein Dienst-Code vor der Entscheidung; „Notwendig“ nur für unbedingt Erforderliches, mit Warnung bei verdächtigen Diensten in dieser Gruppe |
+| **Art. 4 Nr. 11, Art. 7 DSGVO** | Freiwillig, für den bestimmten Fall, informiert, unmissverständlich: keine Vorauswahl, jeder Dienst einzeln wählbar; Widerruf jederzeit und so einfach wie die Einwilligung (Link „Datenschutz-Einstellungen“, sonst schwebende Schaltfläche), Hinweis „Widerruf wirkt für die Zukunft“ |
+| **Art. 7 Abs. 1, Art. 5 Abs. 2 DSGVO** (Nachweis) | Protokoll jeder Entscheidung mit Zeit, Domain, Stand und Auswahl; der Stand speichert Dienste, Texte und Darstellung; „Inhalt einmal laden“ wird protokolliert; Nachreichen, wenn das Speichern scheitert |
+| **Art. 5 Abs. 1 lit. c, e DSGVO** (Datenminimierung, Speicherbegrenzung) | Keine IP-Adresse, kein User-Agent, keine aufgerufene Seite im Protokoll; standardmäßig keine ID im Cookie (Installationen vor 1.7.0 behalten sie, abschaltbar); Aufbewahrung einstellbar (Standard 3 Jahre), Löschung per Cronjob |
+| **DSK – Orientierungshilfe für Anbieter:innen von digitalen Diensten**, Version 1.2 (11/2024) | „Alle ablehnen“ gleichwertig auf der ersten Ebene (Rn. 79 ff.); erste Ebene nennt Zwecke, Zahl der Anbieter und Drittländer (Rn. 53, 119); keine langlebige Kennung für den Nachweis (Rn. 84); Aufbewahrung auch überholter Texte (Rn. 85); erneute Abfrage bei geänderten Diensten |
+| **EDSA – Leitlinien 05/2020 zur Einwilligung**, Leitlinien 03/2022 zu Dark Patterns, Report der Cookie Banner Taskforce (01/2023) | Gleich gestaltete Schaltflächen, kein vorausgewähltes Feld, kein „Weitersurfen = Zustimmung“, Schließen ohne Entscheidung = keine Einwilligung |
+| **Art. 44 ff. DSGVO** (Drittländer) | Feld „Verarbeitung außerhalb der EU/des EWR“ je Dienst, Hinweis auf der ersten Ebene |
+| **Global Privacy Control** (Art. 21 Abs. 5 DSGVO) | Das Browser-Signal gilt standardmäßig als Ablehnung optionaler Dienste |
+| **BFSG / EN 301 549 / WCAG 2.2 AA** | Tastatur, Screenreader, Kontrastprüfung der Farben, Fokus wird nicht verdeckt (SC 2.4.11), keine Bewegung bei „Bewegung reduzieren“ |
+| **Google Consent Mode v2** (EU User Consent Policy) | Signale je Dienst, Standard „denied“ vor der Entscheidung |
+
+**Grenzen:** kein IAB TCF und keine Google-zertifizierte CMP – für AdSense, Ad Manager und AdMob ungeeignet. Die
+mitgelieferten Vorlagen (Anbieter, Cookies, Drittländer) sind Hinweise zum Stand ihres Prüfdatums und müssen vor dem
+Einsatz gegen die aktuellen Angaben der Anbieter geprüft werden – Anbieter ändern Cookies und Laufzeiten ohne Ankündigung.
+
+## Dienste einreichen
+
+Die Vorlagen in `presets/` sind eine gemeinsame Quelle für KLXM Studio, consent_kit für REDAXO 6 und dieses AddOn.
+**Neue oder geänderte Dienste bitte bei [KLXM/consent_kit_base](https://github.com/KLXM/consent_kit_base) einreichen**
+(Ablauf und Anforderungen an Quellen: [CONTRIBUTING.md](https://github.com/KLXM/consent_kit_base/blob/main/CONTRIBUTING.md)),
+nicht hier. `presets/` wird von dort übernommen:
+
+```sh
+php tools/presets-update.php --from=../consent_kit_base   # lokale Arbeitskopie des Kerns
+php tools/presets-update.php --ref=main                    # oder --tag=v…, direkt von GitHub
+```
+
+Den übernommenen Stand nennt `presets/VERSION`, das Format steht in [presets/FORMAT.md](presets/FORMAT.md). Eigene
+Vorlagen einzelner Projekte gehören weiterhin in den Data-Ordner ([Eigene Vorlagen](docs/11_vorlagen.md)).
 
 ## Lizenz und Credits
 

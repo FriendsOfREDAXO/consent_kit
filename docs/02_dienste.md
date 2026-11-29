@@ -21,7 +21,7 @@ Für alles ohne Vorlage. Die Reiter:
 
 | Reiter | Inhalt |
 | --- | --- |
-| Allgemein | Name, Schlüssel, Gruppe, Beschreibung je Sprache, Anbieter, Datenschutz-Link, Domains |
+| Allgemein | Name, Schlüssel, Gruppe, Beschreibung je Sprache, Anbieter, Datenschutz-Link, Verarbeitung außerhalb der EU/des EWR, Domains |
 | Cookies & Speicher | Was der Dienst im Browser ablegt: Art (Cookie, Local/Session Storage, IndexedDB), Name mit `*` als Platzhalter, Domain, Laufzeit, Zweck je Sprache |
 | Scripts | Code, der erst nach Einwilligung läuft (siehe unten) |
 | Ereignisse | Conversions ohne Programmierung: „Wenn Klick auf … / Seite … / Formular … dann melde Anfrage“ (siehe unten) |
@@ -95,9 +95,15 @@ Varianten ändern, *wie* ein Dienst geladen wird, nicht *ob* er angeboten wird. 
 
 Gruppen bündeln Dienste im Hinweis; Besucher können eine Gruppe als Ganzes schalten oder aufklappen und jeden Dienst einzeln wählen. Eine Gruppe mit **Notwendig** ist immer aktiv und nicht abwählbar – nur für technisch zwingend erforderliche Dienste verwenden. Gruppen ohne aktive Dienste erscheinen nicht.
 
+Dienste in **Notwendig** laden ohne Einwilligung. Das ist nur für unbedingt Erforderliches zulässig (§ 25 Abs. 2 TDDDG). Spricht ein solcher Dienst fremde Hosts an (im Code, in Parametern oder Varianten), nutzt er Google Consent Mode oder stammt er aus einer Vorlage der Gruppen Statistik oder Marketing, warnen Status, Dienstliste („Prüfen: lädt ohne Einwilligung“) und Formular.
+
+### Verarbeitung außerhalb der EU/des EWR
+
+Das Feld nennt die Länder außerhalb der EU/des EWR, in denen der Anbieter Daten verarbeitet (Art. 44 ff. DSGVO), z. B. `USA`. Es erscheint in den Details des Dienstes, in `Consent::overview()` und in der Zusammenfassung des Hinweises. Vorlagen bringen einen Wert mit; er ist ein Hinweis zum Prüfdatum der Vorlage und muss gegen die aktuelle Datenschutzerklärung und den Vertrag mit dem Anbieter geprüft werden (Angemessenheitsbeschluss wie das EU-US Data Privacy Framework, Standardvertragsklauseln).
+
 ## Wann Besucher erneut gefragt werden
 
-Jeder Dienst hat einen Fingerabdruck aus Gruppe, Schlüssel, Anbieter und den Einträgen unter „Cookies & Speicher“. Ändert sich einer davon oder kommt ein Dienst hinzu, wird **nur dieser Dienst** erneut abgefragt; alle anderen Entscheidungen bleiben gültig. Texte, Scripts, IDs und Reihenfolge lösen nichts aus. Wer alle Entscheidungen verwerfen will: **Einstellungen → Alle Besucher erneut fragen**.
+Jeder Dienst hat einen Fingerabdruck aus Gruppe, Schlüssel, Anbieter und den Einträgen unter „Cookies & Speicher“. Ändert sich einer davon oder kommt ein Dienst hinzu, wird **nur dieser Dienst** erneut abgefragt; alle anderen Entscheidungen bleiben gültig. Texte, Scripts, IDs, Drittländer und Reihenfolge lösen nichts aus (Texte erzeugen aber einen neuen [Stand](06_protokoll.md#der-stand) für den Nachweis). Wer alle Entscheidungen verwerfen will: **Einstellungen → Alle Besucher erneut fragen**.
 
 ## Eigene Vorlagen
 

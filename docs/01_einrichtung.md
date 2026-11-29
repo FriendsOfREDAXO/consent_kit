@@ -19,14 +19,15 @@ Unter **Einstellungen → Rechtstexte und Domains** werden Datenschutzerklärung
 | Einstellung | Bedeutung |
 | --- | --- |
 | Automatisch einbinden | Fügt alles Nötige per `OUTPUT_FILTER` in den `<head>` ein. Alternative: [`REX_CONSENT_KIT[]` oder `Consent::head()`](03_einbindung.md#manuelle-einbindung). |
-| Form | **Box** (Ecke, Seite bleibt bedienbar), **Leiste** (volle Breite), **Dialog** (mittig, Seite gesperrt), **Off-Canvas** (Panel über die volle Höhe am linken oder rechten Rand, Seite bleibt bedienbar). |
+| Form | **Box** (Ecke, Seite bleibt bedienbar; höchstens halbe Fensterhöhe, der Text scrollt – verdeckt sie ein fokussiertes Element, klappt sie zur schwebenden Schaltfläche zusammen, WCAG 2.2 SC 2.4.11), **Leiste** (volle Breite), **Dialog** (mittig, Seite gesperrt), **Off-Canvas** (Panel über die volle Höhe am linken oder rechten Rand, Seite bleibt bedienbar). |
 | Position | Ecke der Box, oben/unten bei der Leiste, links/rechts beim Off-Canvas-Panel. |
 | Gruppen im Hinweis zeigen | Nur bei **Dialog** und **Off-Canvas**: Der Hinweis listet die Gruppen mit Schaltern, die mittlere Schaltfläche wird „Auswahl speichern“. Es ist nichts vorausgewählt – eine Vorbelegung wäre keine wirksame Einwilligung. Die einzelnen Dienste bleiben in den Einstellungen. Standard: aus. |
 | Farbschema | Hell, Dunkel oder Automatisch (folgt dem System des Besuchers – nur sinnvoll, wenn die Website selbst einen Dark Mode hat). |
 | Hinweis beim Seitenaufruf | **Immer zeigen** (Standard), **Nur bei Bedarf** oder **Nie von selbst** – siehe unten. |
 | Hinweis nur, wenn nötig | Kein Hinweis beim Seitenaufruf, solange ausschließlich Dienste aktiv sind, die nur über Einbettungen mit Platzhalter laden – [siehe unten](#hinweis-nur-wenn-nötig). Standard: an. |
+| Zusammenfassung im Hinweis | Ein Satz unter dem Einleitungstext: Zwecke (Namen der optionalen Gruppen), Zahl der Anbieter und – falls bei den Diensten eingetragen – die Drittländer, z. B. „Zwecke: Statistik, Externe Medien. 3 Anbieter. Einige Anbieter verarbeiten Daten außerhalb der EU bzw. des EWR (USA) …“. Die erste Ebene soll das konkret nennen (DSK-Orientierungshilfe Digitale Dienste, Rn. 53 und 119). Wortlaut unter **Texte**. Standard: an. |
 | Schließen-Schaltfläche (×) | Schließt den Hinweis **ohne Entscheidung**: Es wird nichts geladen, und der Hinweis bleibt bis zum Ende der Browser-Sitzung ausgeblendet (Escape wirkt genauso). Ohne × muss im Dialog entschieden werden. Standard: an. |
-| Schwebende Schaltfläche | Öffnet die Einstellungen erneut. Ohne sie muss ein [eigener Link](03_einbindung.md#einstellungen-erneut-oeffnen) vorhanden sein: Der Widerruf muss so einfach sein wie die Einwilligung. |
+| Schwebende Schaltfläche | Öffnet die Einstellungen erneut. Ohne sie muss ein [eigener Link](03_einbindung.md#einstellungen-erneut-oeffnen) vorhanden sein: Der Widerruf muss so einfach sein wie die Einwilligung (Art. 7 Abs. 3 DSGVO). Fehlt der Link auf einer Seite und liegt eine Entscheidung vor, erscheint die Schaltfläche dort trotzdem. |
 
 ### Hinweis beim Seitenaufruf
 
@@ -49,7 +50,7 @@ Eine Website, die außer YouTube-Videos oder Karten nichts Einwilligungspflichti
 Mit **Hinweis nur, wenn nötig** (Standard: an) entfällt der Hinweis beim Seitenaufruf, solange **alle** aktiven optionalen Dienste als **Nur Einbettung mit Platzhalter** gelten. Dann gilt:
 
 - Vor einer Entscheidung lädt die Seite nichts von fremden Servern, setzt keinen Cookie und schreibt nichts in Local/Session Storage. Auch der Platzhalter selbst lädt nichts nach (kein Vorschaubild vom Anbieter).
-- Am Platzhalter stehen „Inhalt einmal laden“ (ohne Cookie, nur dieser Inhalt auf dieser Seite), „… immer erlauben“ (wird wie jede Einwilligung gespeichert und protokolliert) und „Datenschutz-Einstellungen öffnen“.
+- Am Platzhalter stehen „Inhalt einmal laden“ (ohne Cookie, nur dieser Inhalt auf dieser Seite; ab 1.7.0 im Protokoll vermerkt), „… immer erlauben“ (wird wie jede Einwilligung gespeichert und protokolliert) und „Datenschutz-Einstellungen öffnen“.
 - Die schwebende Schaltfläche bzw. ein [eigener Link](03_einbindung.md#einstellungen-erneut-oeffnen) bleiben: Dort lässt sich die Auswahl jederzeit ansehen und widerrufen.
 
 Sobald ein Dienst aktiv ist, der nicht nur über Platzhalter lädt – Statistik, Marketing, Tag Manager, ein Dienst mit eigenem Script von einem anderen Host, Consent Mode, Ereignisse oder JavaScript vor der Entscheidung –, erscheint der Hinweis wieder wie unter **Hinweis beim Seitenaufruf** eingestellt. Die Übersicht **Dienste** zeigt im Status, ob der Hinweis erscheint und wegen welcher Dienste; Dienste, die nur über Platzhalter laden, tragen dort das Merkmal „Nur Platzhalter“.
@@ -63,6 +64,7 @@ Zum Hintergrund: § 25 Abs. 1 TDDDG verlangt eine Einwilligung für das Speicher
 | Einstellung | Standard | Bedeutung |
 | --- | --- | --- |
 | Gültigkeit der Entscheidung | 365 Tage | Danach wird erneut gefragt, auch nach einer Ablehnung. Browser begrenzen Cookies auf rund 400 Tage. |
+| Einwilligungs-ID im Cookie | aus (neue Installationen), an (Installationen vor 1.7.0) | Verknüpft die Protokolleinträge eines Besuchers über eine ID im Cookie. Aus: jeder Eintrag hat eine eigene ID, der Cookie keine Kennung (DSK-Orientierungshilfe Digitale Dienste, Rn. 84). Siehe [Protokoll](06_protokoll.md#einwilligungs-id-im-cookie). |
 | Seite nach Widerruf neu laden | an | Bereits geladene Scripts lassen sich nur so sicher stoppen. |
 | Einbettungen aus CKEditor 5 und TinyMCE sperren | an | Wandelt `<oembed>`-Tags der Editoren in [2-Klick-Platzhalter](03_einbindung.md#inhalte-aus-dem-editor) um. |
 | iframes automatisch sperren | aus | Ersetzt iframes bekannter Hosts durch den [2-Klick-Platzhalter](03_einbindung.md#externe-inhalte). |
@@ -79,7 +81,7 @@ Zum Hintergrund: § 25 Abs. 1 TDDDG verlangt eine Einwilligung für das Speicher
 
 ## Texte
 
-Unter **Texte** lässt sich jeder Text pro Sprache überschreiben. Leere Felder verwenden den Standard (grau sichtbar). Mitgeliefert sind Deutsch und Englisch; andere Sprachen zeigen Englisch, bis eigene Texte eingetragen sind. Platzhalter: `{name}` (Dienst/Gruppe), `{n}` (Anzahl), `{id}` und `{date}` (Einwilligungs-ID und Datum).
+Unter **Texte** lässt sich jeder Text pro Sprache überschreiben. Leere Felder verwenden den Standard (grau sichtbar). Mitgeliefert sind Deutsch, Englisch, Niederländisch, Italienisch, Französisch und Spanisch; andere Sprachen zeigen Englisch, bis eigene Texte eingetragen sind. Platzhalter: `{name}` (Dienst/Gruppe), `{n}` (Anzahl), `{id}` und `{date}` (Einwilligungs-ID und Datum), in der Zusammenfassung `{purposes}`, `{providers}` und `{countries}`.
 
 ### Übersetzen mit WriteAssist
 
