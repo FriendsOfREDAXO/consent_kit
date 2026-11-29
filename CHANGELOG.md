@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.7.0 – unveröffentlicht
+
+Angleichung an den gemeinsamen Kern [KLXM/consent_kit_base](https://github.com/KLXM/consent_kit_base) (KLXM Studio, consent_kit für REDAXO 6) – rechtlich und funktional, ohne Umstellung auf den Kern. Struktur, PHP ≥ 8.2 und REDAXO ≥ 5.18 bleiben.
+
+#### Verhaltensänderungen
+
+- **Neue Installationen speichern keine Einwilligungs-ID mehr im Cookie** (DSK OH Digitale Dienste Rn. 84). Neue Einstellung *Einwilligung → „Einwilligungs-ID im Cookie“* (`consent_id`). **Bestehende Installationen behalten das bisherige Verhalten (an)** – das Update erkennt sie am vorhandenen Protokoll. Ohne ID bekommt jeder Protokolleintrag eine eigene, nicht verknüpfbare ID; der Einstellungen-Dialog zeigt „Auswahl gespeichert am …“. Cookies mit leerer ID sind gültig, ein Widerruf geht auch ohne ID.
+- **Zusammenfassung auf der ersten Ebene** (DSK OH Rn. 53, 119), Standard an, auch nach dem Update: Unter dem Einleitungstext steht „Zwecke: … · N Anbieter“ und, falls eingetragen, die Drittländer. Abschaltbar unter *Darstellung → „Zusammenfassung im Hinweis“*, Wortlaut unter *Texte* (`summary`, `summary_providers`, `summary_providers_one`, `summary_third_country`).
+- **Schwebende Schaltfläche automatisch**, wenn eine Entscheidung vorliegt und die Seite keinen Link zum Öffnen der Einstellungen hat – auch wenn sie in den Einstellungen aus ist (Art. 7 Abs. 3 DSGVO: Widerruf so einfach wie die Einwilligung).
+- **Box höchstens halbe Fensterhöhe** (mindestens 18rem), der Text scrollt (WCAG 2.2 SC 2.4.11).
+
+#### Neu
+
+- **Drittland je Dienst:** Feld „Verarbeitung außerhalb der EU/des EWR“ (Spalte `third_country`, Reiter *Allgemein*), Anzeige in den Details des Dienstes und in `Consent::overview()`, Teil der Zusammenfassung. Vorlagen bringen den Wert mit; beim Update übernehmen Dienste aus Vorlagen ihn einmalig. Die Werte sind Hinweise zum Prüfdatum der Vorlage – bitte gegen Datenschutzerklärung und Vertrag des Anbieters prüfen.
+- **Nachweis mit Texten und Darstellung** (DSK OH Rn. 85): Der Stand (Revision) speichert zusätzlich Sprache, angezeigte Texte, Zusammenfassung und Darstellung (Layout, Position, Theme, Hinweis beim Seitenaufruf, Gruppen im Hinweis, Schließen, Schaltfläche, GPC, Einwilligungs-ID); der Hash schließt sie ein. Ein bereits vorhandener Stand wird wiederverwendet. Die Protokollseite zeigt alte und neue Schnappschüsse. Nach dem Update entsteht einmal ein neuer Stand; Entscheidungen bleiben gültig (sie hängen an den Fingerabdrücken der Dienste, nicht am Stand). Der protokollierte Stand folgt jetzt der Sprache des Besuchers.
+- **„Inhalt einmal laden“ wird protokolliert** (Aktion `embed_once`, „Einmal geladen (Platzhalter)“) – ohne Cookie, ohne Entscheidung, nicht in den Kennzahlen, ohne `CONSENT_KIT_SAVED`.
+- **Protokoll lückenlos:** Scheitert das Speichern, merkt sich der Browser den Eintrag (`localStorage` `consent_kit_pending`, höchstens 10) und reicht ihn beim nächsten Seitenaufruf nach (`replay`, setzt keinen Cookie).
+- **Widerruf:** Hinweis „Ein Widerruf wirkt für die Zukunft; die bis dahin erfolgte Verarbeitung bleibt davon unberührt.“ in den Einstellungen (`withdraw_note`).
+- **Warnung „Notwendig“:** Dienste in der Gruppe „Notwendig“ mit fremden Hosts im Code (auch in Parametern und Varianten), Consent-Mode-Signalen oder einer Vorlage der Gruppen Statistik/Marketing erscheinen im Status der Übersicht, in der Dienstliste („Prüfen: lädt ohne Einwilligung“) und im Formular (`NecessaryCheck`).
+- **WCAG 2.2 SC 2.4.11:** Verdeckt der nicht-modale Hinweis (Box, Leiste) ein fokussiertes Element der Seite, wird es in den freien Bereich gescrollt; hilft das nicht, klappt der Hinweis zur schwebenden Schaltfläche zusammen, die ihn wieder öffnet.
+- **Vorlagen aus dem Kern:** `php tools/presets-update.php --from=<kern>` bzw. `--ref=main` / `--tag=v…` (GitHub) übernimmt `presets/*.json`, prüft sie vorher und schreibt `presets/VERSION`. Neue oder geänderte Dienste bitte bei KLXM/consent_kit_base einreichen ([CONTRIBUTING.md](https://github.com/KLXM/consent_kit_base/blob/main/CONTRIBUTING.md)). Übernommen: Stand `8f28960` – 41 Vorlagen, neu mit `third_country`, aktualisierte Einträge, Laufzeiten und Quellen.
+- Frontend-Texte `third_country`, `withdraw_note`, `consent_info_noid` und die Zusammenfassung in allen sechs Sprachen; Backend Deutsch und Englisch.
+
+#### Für Entwickler
+
+- Konfiguration: neu `summary`, `withId`, `groups[].services[].thirdCountry`.
+- `CONSENT_KIT_SAVED`: Subjekt ist die ID des Protokolleintrags (mit `consent_id` wie bisher die Einwilligungs-ID), neue Parameter `with_id`, `replay`.
+- `Consent::state()` / `parseState()`: `id` kann leer sein.
+- Revision-Schnappschuss: `{lang, epoch, groups, shown}` statt der Gruppenliste.
+- Doku: README (*Rechtlicher Rahmen*, *Dienste einreichen*), Einrichtung, Dienste, Protokoll, API, Eigene Vorlagen, `presets/FORMAT.md`.
+
 ## 1.6.0 – 2026-11-21
 
 #### Verhaltensänderung: Hinweis nur, wenn nötig (Standard: an)

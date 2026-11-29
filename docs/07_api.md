@@ -68,7 +68,7 @@ if (!Repository::serviceKeyExists('matomo')) {
 | Extension Point | Subject | Parameter | Zweck |
 | --- | --- | --- | --- |
 | `CONSENT_KIT_CONFIG` | Konfiguration (`array`) | `domain`, `clang` | Konfiguration vor dem Cachen anpassen. Rückgabe ersetzt das Subject. |
-| `CONSENT_KIT_SAVED` | Einwilligungs-ID | `action`, `accepted`, `rejected`, `revision`, `gpc`, `host` | Läuft nach jedem Protokolleintrag. |
+| `CONSENT_KIT_SAVED` | ID des Protokolleintrags (mit „Einwilligungs-ID im Cookie“ die Einwilligungs-ID) | `action`, `accepted`, `rejected`, `revision`, `gpc`, `host`, `with_id`, `replay` | Läuft nach jedem Protokolleintrag einer Entscheidung (nicht bei „Inhalt einmal laden“). `replay`: vom Browser nachgereicht. |
 
 ```php
 rex_extension::register('CONSENT_KIT_CONFIG', static function (rex_extension_point $ep) {
@@ -79,6 +79,8 @@ rex_extension::register('CONSENT_KIT_CONFIG', static function (rex_extension_poi
     return $config;
 });
 ```
+
+`summary` ist der Satz der ersten Ebene (Zwecke, Anbieter, Drittländer; leer, wenn abgeschaltet), `withId` (bool) die Einstellung „Einwilligungs-ID im Cookie“, `groups[].services[].thirdCountry` das Drittland je Dienst.
 
 Der Schlüssel `embedOnly` (bool) entscheidet über [„Hinweis nur, wenn nötig“](01_einrichtung.md#hinweis-nur-wenn-nötig): `true` unterdrückt den Hinweis beim Seitenaufruf. `embedOnlyBlockers` nennt die Dienste, die ihn verhindern (Schlüssel => Name); er gelangt nicht ins Frontend.
 
@@ -162,7 +164,7 @@ Name `consent_kit`, Wert URL-kodiertes JSON:
 
 | Feld | Bedeutung |
 | --- | --- |
-| `id` | Einwilligungs-ID |
+| `id` | Einwilligungs-ID; leer ohne Einstellung „Einwilligungs-ID im Cookie“ |
 | `e` | Epoche; steigt mit „Alle Besucher erneut fragen“ und macht ältere Cookies ungültig |
 | `rev` | Stand zum Zeitpunkt der Entscheidung |
 | `ts` | Unix-Zeit der Entscheidung |
