@@ -1170,7 +1170,7 @@ function kit() {
 }
 
 /** Links und Schaltflaechen der Seite, die die Einstellungen oeffnen. */
-const OPENERS = '[data-consent-kit-open], .consent-kit-open, .consent_manager-show-box, a[href="#consent-kit"]';
+const OPENERS = '[data-consent-kit-open], .consent-kit-open, .consent_manager-show-box, a[href="#consent-kit"], a[href="#cookie-einstellungen"], a[href="#cookie-settings"], [data-consent-open]';
 const hasOpenLink = () => !!document.querySelector(OPENERS);
 
 if (cfg && !customElements.get('consent-kit')) {
