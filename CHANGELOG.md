@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.7.0 – unveröffentlicht
+## 1.7.0 – 2026-11-29
 
 - **Eine Datenquelle für drei Systeme:** Die Dienst-Vorlagen kommen aus [KLXM/consent_kit_base](https://github.com/KLXM/consent_kit_base) – gemeinsam mit consent_kit für REDAXO 6 und KLXM Studio. Vorbereitet für den Umstieg auf REDAXO 6. Eine Prüfung (GitHub Action) lehnt Änderungen an `presets/` von Hand ab; neue Dienste werden beim Kern eingereicht.
 
