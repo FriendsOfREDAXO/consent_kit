@@ -2,6 +2,8 @@
 
 ## 1.7.0 – unveröffentlicht
 
+- **Eine Datenquelle für drei Systeme:** Die Dienst-Vorlagen kommen aus [KLXM/consent_kit_base](https://github.com/KLXM/consent_kit_base) – gemeinsam mit consent_kit für REDAXO 6 und KLXM Studio. Vorbereitet für den Umstieg auf REDAXO 6. Eine Prüfung (GitHub Action) lehnt Änderungen an `presets/` von Hand ab; neue Dienste werden beim Kern eingereicht.
+
 Angleichung an den gemeinsamen Kern [KLXM/consent_kit_base](https://github.com/KLXM/consent_kit_base) (KLXM Studio, consent_kit für REDAXO 6) – rechtlich und funktional, ohne Umstellung auf den Kern. Struktur, PHP ≥ 8.2 und REDAXO ≥ 5.18 bleiben.
 
 #### Verhaltensänderungen
