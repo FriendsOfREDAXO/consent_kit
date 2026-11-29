@@ -1,0 +1,37 @@
+# Die Dienst-Vorlagen (presets/*.json) kommen aus KLXM/consent_kit_base – eine gemeinsame Quelle für
+# consent_kit (REDAXO 5), consent_kit (REDAXO 6) und KLXM Studio. Änderungen von Hand sind hier nicht erlaubt:
+# Diese Prüfung holt den in presets/VERSION eingetragenen Stand und vergleicht.
+name: Vorlagen aus consent_kit_base
+
+on:
+  push:
+    paths: ['presets/**', 'tools/presets-update.php', '.github/workflows/presets.yml']
+  pull_request:
+    paths: ['presets/**', 'tools/presets-update.php', '.github/workflows/presets.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  presets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+      - name: Vorlagen entsprechen dem Stand in presets/VERSION
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          commit=$(sed -n 's/^commit: *\([0-9a-f]\{40\}\).*/\1/p' presets/VERSION)
+          if [ -z "$commit" ]; then
+            echo "::error file=presets/VERSION::Kein Commit von consent_kit_base eingetragen – Vorlagen nur mit tools/presets-update.php übernehmen."
+            exit 1
+          fi
+          php tools/presets-update.php --ref="$commit"
+          if ! git diff --exit-code -- presets ':!presets/VERSION'; then
+            echo "::error::presets/ weicht vom Stand $commit in KLXM/consent_kit_base ab. Dienste bitte bei https://github.com/KLXM/consent_kit_base einreichen (CONTRIBUTING.md) und hier nur mit 'php tools/presets-update.php --ref=main' übernehmen."
+            exit 1
+          fi

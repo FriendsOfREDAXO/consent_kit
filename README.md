@@ -38,6 +38,15 @@ Solange kein einwilligungspflichtiger Dienst aktiv ist, sehen Besucher keinen Hi
 10. [Tipps und Tricks](docs/08_tipps.md)
 11. [Umstieg vom consent_manager](docs/09_umstieg.md)
 
+## Eine Datenquelle für drei Systeme
+
+Die Dienst-Vorlagen dieses AddOns kommen aus **[KLXM/consent_kit_base](https://github.com/KLXM/consent_kit_base)** – dem
+gemeinsamen Kern, den auch **consent_kit für REDAXO 6** ([KLXM/consent_kit](https://github.com/KLXM/consent_kit)) und
+**KLXM Studio** nutzen. Drei CMS, eine gepflegte Datenquelle: Cookies, Laufzeiten, Drittländer und Quellen werden
+einmal geprüft und kommen allen zugute. Rechtlich und funktional ist dieses AddOn auf demselben Stand wie die
+beiden anderen; der Umstieg auf REDAXO 6 ist vorbereitet (gleiches Cookie-Format, gleiche Vorlagen, Import der
+Dienste aus diesem AddOn in consent_kit für REDAXO 6).
+
 ## Voraussetzungen
 
 REDAXO ≥ 5.18, PHP ≥ 8.2. Optional: YRewrite liefert die Domains, das Cronjob-AddOn bereinigt das Protokoll, WriteAssist übersetzt Sprachfelder per Klick.
@@ -72,7 +81,7 @@ Einsatz gegen die aktuellen Angaben der Anbieter geprüft werden – Anbieter ä
 ## Dienste einreichen
 
 Die Vorlagen in `presets/` sind eine gemeinsame Quelle für KLXM Studio, consent_kit für REDAXO 6 und dieses AddOn.
-**Neue oder geänderte Dienste bitte bei [KLXM/consent_kit_base](https://github.com/KLXM/consent_kit_base) einreichen**
+**Neue oder geänderte Dienste bitte bei [KLXM/consent_kit_base](https://github.com/KLXM/consent_kit_base) einreichen** – hier lehnt eine Prüfung Änderungen an `presets/` von Hand ab
 (Ablauf und Anforderungen an Quellen: [CONTRIBUTING.md](https://github.com/KLXM/consent_kit_base/blob/main/CONTRIBUTING.md)),
 nicht hier. `presets/` wird von dort übernommen:
 
