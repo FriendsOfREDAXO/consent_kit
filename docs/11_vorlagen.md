@@ -2,7 +2,7 @@
 
 Eine Vorlage ist ein fertiger Dienst als JSON: Name, Anbieter, Scripts, Cookies – und die Felder, die beim Anlegen noch auszufüllen sind. Unter **Dienste → Dienst hinzufügen** steht sie zur Wahl, ein Klick legt den Dienst an.
 
-Mitgelieferte Vorlagen liegen im AddOn-Ordner (`presets/*.json`) und werden bei Updates ersetzt. Eigene Vorlagen gehören in den Data-Ordner:
+Mitgelieferte Vorlagen liegen im AddOn-Ordner (`presets/*.json`) und werden bei Updates ersetzt. Sie stammen aus dem gemeinsamen Kern [KLXM/consent_kit_base](https://github.com/KLXM/consent_kit_base), der auch KLXM Studio und consent_kit für REDAXO 6 versorgt; `php tools/presets-update.php --from=<kern>` bzw. `--ref=main` übernimmt sie, `presets/VERSION` nennt den Stand. **Neue oder geänderte Dienste bitte dort einreichen** ([CONTRIBUTING.md](https://github.com/KLXM/consent_kit_base/blob/main/CONTRIBUTING.md)), nicht in diesem Repository – Änderungen hier überschreibt das nächste Update. Eigene Vorlagen gehören in den Data-Ordner:
 
 ```
 …/data/addons/consent_kit/presets/*.json

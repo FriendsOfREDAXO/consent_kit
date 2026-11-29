@@ -2,11 +2,15 @@
 
 namespace FriendsOfRedaxo\ConsentKit\Api;
 
+use FriendsOfRedaxo\ConsentKit\Cache;
 use FriendsOfRedaxo\ConsentKit\Consent;
 use FriendsOfRedaxo\ConsentKit\I18n;
+use FriendsOfRedaxo\ConsentKit\Log;
 use rex;
+use rex_addon;
 use rex_api_function;
 use rex_api_result;
+use rex_clang;
 use rex_extension;
 use rex_extension_point;
 use rex_request;
@@ -17,12 +21,18 @@ use rex_sql;
  * Nimmt die Entscheidung des Besuchers entgegen, protokolliert sie und setzt
  * den Consent-Cookie per HTTP-Header (Safari kappt per JS gesetzte Cookies
  * auf 7 Tage). Es werden weder IP noch User-Agent gespeichert.
+ *
+ * Einwilligungs-ID: Nur mit der Einstellung `consent_id` steht sie im Cookie und verknuepft die Eintraege eines
+ * Besuchers. Sonst bekommt jeder Protokolleintrag eine eigene ID und der Cookie traegt keine (DSK OH Digitale
+ * Dienste Rn. 84).
+ *
+ * „Inhalt einmal laden“ (embed_once) wird nur protokolliert – keine Entscheidung, kein Cookie.
+ * `replay: true` kennzeichnet einen Eintrag, den der Browser nachreicht, weil das Speichern beim ersten Mal
+ * scheiterte: Er wird protokolliert, setzt den Cookie aber nicht erneut (der stammt laengst aus dem Browser).
  */
 final class Save extends rex_api_function
 {
     protected $published = true;
-
-    private const ACTIONS = ['accept_all', 'reject_all', 'custom', 'gpc', 'embed', 'withdraw'];
 
     public function execute(): rex_api_result
     {
@@ -42,7 +52,8 @@ final class Save extends rex_api_function
             $this->fail(rex_response::HTTP_BAD_REQUEST, 'Invalid payload');
         }
 
-        $config = Consent::config();
+        $lang = substr(I18n::normalize(is_string($payload['lang'] ?? null) ? $payload['lang'] : ''), 0, 10);
+        $config = self::config($lang);
         $optional = [];
         foreach ($config['groups'] as $group) {
             if ($group['required']) {
@@ -58,20 +69,34 @@ final class Save extends rex_api_function
         $rejected = array_diff_key($optional, $accepted);
 
         $action = (string) ($payload['action'] ?? 'custom');
-        if (!in_array($action, self::ACTIONS, true)) {
+        if (!in_array($action, Log::ACTIONS, true)) {
             $action = 'custom';
         }
 
-        $previous = Consent::parseState(['id' => $payload['id'] ?? null]);
-        if ('withdraw' === $action) {
-            if (null === $previous) {
-                $this->fail(rex_response::HTTP_BAD_REQUEST, 'Nothing to withdraw');
+        $withId = (bool) rex_addon::get('consent_kit')->getConfig('consent_id', false);
+        $posted = is_string($payload['id'] ?? null) ? $payload['id'] : '';
+        $id = $withId && 1 === preg_match('~^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$~', $posted) ? $posted : self::uuid();
+        $gpc = !empty($payload['gpc']);
+        $replay = !empty($payload['replay']);
+
+        if ('embed_once' === $action) {
+            // Nur der Nachweis: Der Besucher hat den Inhalt einmal geladen, eine Entscheidung ist das nicht.
+            if ([] === $accepted) {
+                $this->fail(rex_response::HTTP_BAD_REQUEST, 'Unknown service');
             }
+            self::log($id, $action, array_keys($accepted), [], (int) $config['rev'], $gpc, $lang);
+            rex_response::setStatus(rex_response::HTTP_OK);
+            rex_response::setHeader('Cache-Control', 'no-store');
+            rex_response::sendJson(['ok' => true, 'state' => null]);
+            exit;
+        }
+
+        if ('withdraw' === $action) {
             $accepted = [];
             $rejected = $optional;
         }
         $state = [
-            'id' => $previous['id'] ?? self::uuid(),
+            'id' => $withId ? $id : '',
             'e' => (int) $config['epoch'],
             'rev' => (int) $config['rev'],
             'ts' => time(),
@@ -79,27 +104,27 @@ final class Save extends rex_api_function
             'r' => (object) $rejected,
         ];
 
-        rex_sql::factory()
-            ->setTable(rex::getTable('consent_kit_log'))
-            ->setValue('consent_id', $state['id'])
-            ->setValue('host', Consent::domain()['host'])
-            ->setValue('revision_id', $state['rev'])
-            ->setValue('action', $action)
-            ->setValue('accepted', implode(',', array_keys($accepted)))
-            ->setValue('rejected', implode(',', array_keys($rejected)))
-            ->setValue('gpc', !empty($payload['gpc']) ? 1 : 0)
-            ->setValue('clang', substr(I18n::normalize((string) ($payload['lang'] ?? '')), 0, 10))
-            ->setValue('createdate', date('Y-m-d H:i:s'))
-            ->insert();
+        self::log($id, $action, array_keys($accepted), array_keys($rejected), $state['rev'], $gpc, $lang);
 
-        rex_extension::registerPoint(new rex_extension_point('CONSENT_KIT_SAVED', $state['id'], [
+        // Subjekt: die ID des Protokolleintrags (mit Einstellung `consent_id` dieselbe wie im Cookie).
+        rex_extension::registerPoint(new rex_extension_point('CONSENT_KIT_SAVED', $id, [
             'action' => $action,
             'accepted' => array_keys($accepted),
             'rejected' => array_keys($rejected),
             'revision' => $state['rev'],
-            'gpc' => !empty($payload['gpc']),
+            'gpc' => $gpc,
             'host' => Consent::domain()['host'],
+            'with_id' => $withId,
+            'replay' => $replay,
         ]));
+
+        if ($replay) {
+            // Nachgereicht: Der Cookie stammt aus dem Browser und darf nicht durch einen aelteren ersetzt werden.
+            rex_response::setStatus(rex_response::HTTP_OK);
+            rex_response::setHeader('Cache-Control', 'no-store');
+            rex_response::sendJson(['ok' => true, 'state' => null]);
+            exit;
+        }
 
         if ('withdraw' === $action) {
             // Widerruf: keine Entscheidung mehr gespeichert, naechster Aufruf fragt neu.
@@ -122,6 +147,41 @@ final class Save extends rex_api_function
         rex_response::setHeader('Cache-Control', 'no-store');
         rex_response::sendJson(['ok' => true, 'state' => $state]);
         exit;
+    }
+
+    /**
+     * Konfiguration in der Sprache des Besuchers – Revision und Texte haengen an der Sprache.
+     *
+     * @return array<string, mixed>
+     */
+    private static function config(string $lang): array
+    {
+        foreach ('' !== $lang ? rex_clang::getAll() : [] as $clang) {
+            if (I18n::normalize($clang->getCode()) === $lang) {
+                return Cache::config(Consent::domain(), $clang->getCode());
+            }
+        }
+        return Consent::config();
+    }
+
+    /**
+     * @param list<string> $accepted
+     * @param list<string> $rejected
+     */
+    private static function log(string $id, string $action, array $accepted, array $rejected, int $revision, bool $gpc, string $lang): void
+    {
+        rex_sql::factory()
+            ->setTable(rex::getTable('consent_kit_log'))
+            ->setValue('consent_id', $id)
+            ->setValue('host', Consent::domain()['host'])
+            ->setValue('revision_id', $revision)
+            ->setValue('action', $action)
+            ->setValue('accepted', implode(',', $accepted))
+            ->setValue('rejected', implode(',', $rejected))
+            ->setValue('gpc', $gpc ? 1 : 0)
+            ->setValue('clang', $lang)
+            ->setValue('createdate', date('Y-m-d H:i:s'))
+            ->insert();
     }
 
     private function fail(string $status, string $message): never

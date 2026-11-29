@@ -155,6 +155,7 @@ final class Repository
                 'name' => (string) $row['name'],
                 'provider' => (string) $row['provider'],
                 'privacy_url' => (string) $row['privacy_url'],
+                'third_country' => (string) ($row['third_country'] ?? ''),
                 'description' => I18n::decode((string) $row['description']),
                 'params' => is_array($params) ? array_map('strval', $params) : [],
                 'html_head' => (string) $row['html_head'],
@@ -209,6 +210,7 @@ final class Repository
         $sql->setValue('name', (string) $data['name']);
         $sql->setValue('provider', (string) ($data['provider'] ?? ''));
         $sql->setValue('privacy_url', (string) ($data['privacy_url'] ?? ''));
+        $sql->setValue('third_country', mb_substr(trim((string) ($data['third_country'] ?? '')), 0, 191));
         $sql->setValue('description', I18n::encode((array) ($data['description'] ?? [])));
         $sql->setValue('params', (string) json_encode((object) ($data['params'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         foreach (['html_head', 'html_body', 'js_default', 'js_accept', 'js_revoke'] as $field) {

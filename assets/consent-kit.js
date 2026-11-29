@@ -79,7 +79,8 @@ const core = {
             (keys.includes(service.key) ? accepted : rejected)[service.key] = service.h;
         }
         this.state = {
-            id: this.state?.id || uuid(),
+            // Einwilligungs-ID nur mit Einstellung „Einwilligungs-ID im Cookie“ (DSK OH Digitale Dienste Rn. 84)
+            id: cfg.withId ? (this.state?.id || uuid()) : '',
             e: cfg.epoch,
             rev: cfg.rev,
             ts: Math.floor(Date.now() / 1000),
@@ -95,13 +96,7 @@ const core = {
         document.cookie = cfg.cookie + '=' + encodeURIComponent(JSON.stringify(this.state))
             + '; Max-Age=' + cfg.days * 86400 + '; Path=/; SameSite=Lax' + secure;
 
-        const request = fetch(cfg.endpoint, {
-            method: 'POST',
-            credentials: 'same-origin',
-            keepalive: true,
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: this.state.id, action, accepted: Object.keys(accepted), gpc: this.gpc, lang: cfg.lang }),
-        }).catch(() => null);
+        const request = this.send({ id: this.state.id, action, accepted: Object.keys(accepted), gpc: this.gpc, lang: cfg.lang });
 
         const revoked = [...before].filter((key) => !accepted[key]);
         let needsReload = false;
@@ -125,7 +120,7 @@ const core = {
      */
     withdraw() {
         const accepted = this.accepted();
-        const id = this.state?.id;
+        const had = this.state;
         for (const key of accepted) {
             const service = this.services.get(key);
             run(service.jsRevoke, key + ' js_revoke');
@@ -134,16 +129,49 @@ const core = {
         this.state = null;
         document.cookie = cfg.cookie + '=; Max-Age=0; Path=/';
         try { sessionStorage.removeItem('consent_kit_dismissed'); } catch (e) { /* Storage gesperrt */ }
-        const request = cfg.preview || !id ? Promise.resolve() : fetch(cfg.endpoint, {
+        const request = cfg.preview || !had ? Promise.resolve() : this.send({ id: had.id || '', action: 'withdraw', accepted: [], gpc: this.gpc, lang: cfg.lang });
+        this.emit('change', 'withdraw');
+        if (cfg.preview) return;
+        Promise.race([request, new Promise((resolve) => setTimeout(resolve, 1500))]).then(() => location.reload());
+    },
+
+    /**
+     * Schickt einen Eintrag ins Protokoll. Scheitert das (Netz, Server), kommt er in eine Warteschlange im
+     * Local Storage und wird beim naechsten Seitenaufruf nachgereicht – der Nachweis bleibt lueckenlos.
+     * Die Warteschlange haelt hoechstens 10 Eintraege und entsteht nur nach einer Handlung des Besuchers.
+     */
+    send(body) {
+        return fetch(cfg.endpoint, {
             method: 'POST',
             credentials: 'same-origin',
             keepalive: true,
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id, action: 'withdraw', accepted: [], gpc: this.gpc, lang: cfg.lang }),
-        }).catch(() => null);
-        this.emit('change', 'withdraw');
-        if (cfg.preview) return;
-        Promise.race([request, new Promise((resolve) => setTimeout(resolve, 1500))]).then(() => location.reload());
+            body: JSON.stringify(body),
+        }).then((response) => {
+            // Nur nachreichen, was am Netz oder am Server scheiterte – eine abgelehnte Anfrage (4xx) bliebe abgelehnt.
+            if (response.status >= 500) throw new Error(String(response.status));
+            return response.ok ? response : null;
+        }).catch(() => {
+            try {
+                const queue = JSON.parse(localStorage.getItem(PENDING) || '[]');
+                queue.push(body);
+                localStorage.setItem(PENDING, JSON.stringify(queue.slice(-10)));
+            } catch (e) { /* Storage gesperrt */ }
+            return null;
+        });
+    },
+
+    /** Nachreichen, was beim letzten Mal nicht gespeichert werden konnte (Server setzt dabei keinen Cookie). */
+    flushPending() {
+        let queue = [];
+        try {
+            queue = JSON.parse(localStorage.getItem(PENDING) || '[]');
+            if (!Array.isArray(queue) || !queue.length) return;
+            localStorage.removeItem(PENDING);
+        } catch (e) {
+            return;
+        }
+        for (const body of queue) this.send({ ...body, replay: true });
     },
 
     /** Laedt alles, wofuer eine Einwilligung vorliegt. Mehrfach aufrufbar. */
@@ -192,6 +220,8 @@ const core = {
         }
     },
 };
+
+const PENDING = 'consent_kit_pending';
 
 function uuid() {
     if (crypto.randomUUID) return crypto.randomUUID();
@@ -429,6 +459,16 @@ dialog.box.bottom-left { left: var(--_rem); bottom: var(--_rem); }
 dialog.box.bottom-right { right: var(--_rem); bottom: var(--_rem); }
 dialog.box.top-left { left: var(--_rem); top: var(--_rem); }
 dialog.box.top-right { right: var(--_rem); top: var(--_rem); }
+/*
+ * WCAG 2.2 SC 2.4.11 (Fokus nicht verdeckt): Die nicht-modale Box deckt hoechstens die halbe Fensterhoehe ab
+ * (mindestens 18rem, damit Text und Schaltflaechen Platz haben), der Text scrollt. Verdeckt sie trotzdem ein
+ * fokussiertes Element der Seite, hilft das focusin-Ereignis unten (scrollen, sonst zusammenklappen).
+ */
+dialog.box.banner { --_box-max: min(calc(100vh - calc(2 * var(--_rem))), max(50vh, calc(18 * var(--_rem)))); max-height: var(--_box-max); }
+@supports (height: 100dvh) {
+    dialog.box.banner { --_box-max: min(calc(100dvh - calc(2 * var(--_rem))), max(50dvh, calc(18 * var(--_rem)))); }
+}
+dialog.box.banner .inner { max-height: calc(var(--_box-max) - calc(2 * var(--_border-width))); }
 dialog.bar { left: 0; right: 0; width: 100%; border-radius: 0; border-width: var(--_border-width) 0 0; }
 dialog.bar.bottom-left, dialog.bar.bottom-right { bottom: 0; }
 dialog.bar.top-left, dialog.bar.top-right { top: 0; border-width: 0 0 var(--_border-width); }
@@ -659,7 +699,12 @@ class ConsentKitElement extends HTMLElement {
         this.dialog = this.shadowRoot.querySelector('dialog');
         this.trigger = this.shadowRoot.querySelector('.trigger');
 
-        this.trigger.addEventListener('click', () => this.open('settings'));
+        // Nach dem Zusammenklappen (siehe minimize()) oeffnet die Schaltflaeche wieder den Hinweis.
+        this.trigger.addEventListener('click', () => {
+            const view = this.minimized ? 'banner' : 'settings';
+            this.minimized = false;
+            this.open(view);
+        });
         this.dialog.addEventListener('click', (event) => this.onClick(event));
         this.dialog.addEventListener('change', (event) => this.onChange(event));
         this.dialog.addEventListener('cancel', (event) => {
@@ -705,6 +750,7 @@ class ConsentKitElement extends HTMLElement {
             this.selection = new Set(core.accepted());
         }
         this.view = view;
+        this.minimized = false;
         const modal = view === 'settings' || this.layout === 'modal';
         if (this.dialog.open) this.dialog.close();
         this.dialog.removeAttribute('open');
@@ -774,6 +820,22 @@ class ConsentKitElement extends HTMLElement {
     }
 
     /**
+     * Klappt den offenen Hinweis zur schwebenden Schaltflaeche zusammen – ohne Entscheidung und ohne ihn fuer
+     * die Sitzung auszublenden. Fuer WCAG 2.2 SC 2.4.11, wenn er ein fokussiertes Element verdeckt.
+     */
+    minimize() {
+        if (this.view !== 'banner') return;
+        this.dialog.style.removeProperty('height');
+        if (this.dialog.open) this.dialog.close();
+        this.dialog.removeAttribute('open');
+        this.dialog.innerHTML = '';
+        this.view = null;
+        this.minimized = true;
+        document.documentElement.style.removeProperty('overflow');
+        this.updateTrigger();
+    }
+
+    /**
      * Schliessen ohne Entscheidung: nichts wird geladen. Der Hinweis bleibt fuer diese
      * Browser-Sitzung ausgeblendet; die Einstellungen sind ueber Schaltflaeche oder Link erreichbar.
      */
@@ -828,8 +890,14 @@ class ConsentKitElement extends HTMLElement {
         try { return sessionStorage.getItem('consent_kit_dismissed') === String(cfg.rev); } catch (e) { return false; }
     }
 
+    /**
+     * Schwebende Schaltflaeche: wenn eingestellt, nach dem Zusammenklappen und – damit der Widerruf so einfach
+     * bleibt wie die Einwilligung (Art. 7 Abs. 3 DSGVO) – immer dann, wenn eine Entscheidung vorliegt und die
+     * Seite keinen Link zum Oeffnen der Einstellungen hat.
+     */
     updateTrigger() {
-        this.trigger.hidden = !(cfg.trigger && this.view === null);
+        const needed = this.minimized || cfg.trigger || (!!core.state && core.optional.length > 0 && !hasOpenLink());
+        this.trigger.hidden = !(needed && this.view === null);
     }
 
     /* Alle drei Schaltflaechen teilen sich Klasse und ::part – keine laesst sich hervorheben. */
@@ -861,7 +929,7 @@ class ConsentKitElement extends HTMLElement {
         const groups = this.withGroups ? this.groupsHtml(false) : '';
         return `<div class="inner">
             <div class="text"><div class="head"><h2 id="ck-title" tabindex="-1">${esc(t.title)}</h2>${cfg.dismiss ? this.closeHtml() : ''}</div>
-            <div class="body"><p>${esc(t.intro)}</p>${core.gpc ? `<p class="notice">${esc(t.gpc_notice)}</p>` : ''}${groups}${this.linksHtml()}</div></div>
+            <div class="body"><p>${esc(t.intro)}</p>${cfg.summary ? `<p class="summary" part="summary">${esc(cfg.summary)}</p>` : ''}${core.gpc ? `<p class="notice">${esc(t.gpc_notice)}</p>` : ''}${groups}${this.linksHtml()}</div></div>
             <div class="foot">${this.buttons(this.withGroups ? 'save' : 'settings')}</div>
         </div>`;
     }
@@ -900,9 +968,12 @@ class ConsentKitElement extends HTMLElement {
         const t = cfg.texts;
         const groups = this.groupsHtml(true);
 
+        const date = core.state ? new Date(core.state.ts * 1000).toLocaleString(cfg.lang.replace('_', '-')) : '';
+        // Widerruf wirkt fuer die Zukunft (Art. 7 Abs. 3 DSGVO) – der Hinweis steht beim Widerruf.
         const meta = core.state
-            ? `<p class="meta">${esc(fill(t.consent_info, { id: core.state.id, date: new Date(core.state.ts * 1000).toLocaleString(cfg.lang.replace('_', '-')) }))}</p>
-               <p class="meta"><button type="button" class="more" part="withdraw" data-action="withdraw">${esc(t.withdraw)}</button></p>`
+            ? `<p class="meta">${esc(core.state.id ? fill(t.consent_info, { id: core.state.id, date }) : fill(t.consent_info_noid, { date }))}</p>
+               <p class="meta"><button type="button" class="more" part="withdraw" data-action="withdraw">${esc(t.withdraw)}</button></p>
+               <p class="meta">${esc(t.withdraw_note)}</p>`
             : '';
         return `<div class="inner">
             <div class="head"><h2 id="ck-title" tabindex="-1">${esc(t.settings_title)}</h2>${this.closeHtml()}</div>
@@ -922,12 +993,13 @@ class ConsentKitElement extends HTMLElement {
             ? `<div class="table" tabindex="0" role="region" aria-label="${esc(t.storage)}: ${esc(service.name)}"><table><caption>${esc(t.storage)}</caption><thead><tr><th scope="col">${esc(t.col_name)}</th><th scope="col">${esc(t.col_type)}</th><th scope="col">${esc(t.col_host)}</th><th scope="col">${esc(t.col_duration)}</th><th scope="col">${esc(t.col_purpose)}</th></tr></thead><tbody>${rows}</tbody></table></div>`
             : `<p class="muted">${esc(t.no_items)}</p>`;
         const provider = service.provider ? `<dt>${esc(t.provider)}</dt><dd>${esc(service.provider)}</dd>` : '';
+        const third = service.thirdCountry ? `<dt>${esc(t.third_country)}</dt><dd>${esc(service.thirdCountry)}</dd>` : '';
         const privacy = service.privacyUrl ? `<dt>${esc(t.privacy_policy)}</dt><dd><a href="${esc(safeUrl(service.privacyUrl))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(fill(t.privacy_policy_of, { name: service.name }))}">${esc(service.privacyUrl)}</a></dd>` : '';
         return `<div class="service" part="service">
             <div class="service-head"><span class="name" id="${id}-name">${esc(service.name)}</span>${toggle}</div>
             ${service.description ? `<p>${esc(service.description)}</p>` : ''}
             <button type="button" class="more" aria-expanded="${open}" aria-controls="${id}" data-expand="${id}" data-label-open="${esc(t.hide_details)}" data-label-closed="${esc(t.show_details)}" aria-describedby="${id}-name">${esc(open ? t.hide_details : t.show_details)}</button>
-            <div class="details" id="${id}" ${open ? '' : 'hidden'}>${provider || privacy ? `<dl>${provider}${privacy}</dl>` : ''}${table}</div>
+            <div class="details" id="${id}" ${open ? '' : 'hidden'}>${provider || third || privacy ? `<dl>${provider}${third}${privacy}</dl>` : ''}${table}</div>
         </div>`;
     }
 
@@ -1032,7 +1104,11 @@ class ConsentEmbedElement extends HTMLElement {
             <div class="placeholder" part="placeholder" role="group" aria-labelledby="ck-embed-title">${heading}${body}</div><slot></slot>`;
         this.shadowRoot.addEventListener('click', (event) => {
             const action = event.target.closest('button')?.dataset.action;
-            if (action === 'once') this.load(true);
+            if (action === 'once') {
+                this.load(true);
+                // Nur Nachweis im Protokoll: keine Entscheidung, kein Cookie (Aktion embed_once)
+                if (!cfg.preview && service && !service.required) core.send({ id: '', action: 'embed_once', accepted: [key], gpc: core.gpc, lang: cfg.lang });
+            }
             if (action === 'always') core.decide([...new Set([...core.accepted(), key])], 'embed');
             if (action === 'settings') api.open();
         });
@@ -1093,6 +1169,10 @@ function kit() {
     return document.querySelector('consent-kit');
 }
 
+/** Links und Schaltflaechen der Seite, die die Einstellungen oeffnen. */
+const OPENERS = '[data-consent-kit-open], .consent-kit-open, .consent_manager-show-box, a[href="#consent-kit"], a[href="#cookie-einstellungen"], a[href="#cookie-settings"], [data-consent-open]';
+const hasOpenLink = () => !!document.querySelector(OPENERS);
+
 if (cfg && !customElements.get('consent-kit')) {
     core.init();
     window.ConsentKit = api;
@@ -1101,6 +1181,10 @@ if (cfg && !customElements.get('consent-kit')) {
 
     const start = () => {
         if (!kit()) document.body.prepend(document.createElement('consent-kit'));
+        if (!cfg.preview) core.flushPending();
+        // Erst jetzt steht die ganze Seite: Gibt es einen Link „Datenschutz-Einstellungen“? (siehe updateTrigger())
+        const element = kit();
+        if (element?.trigger) element.updateTrigger();
         core.apply();
         core.emit('ready');
         // Spaeter eingefuegte Inhalte (AJAX, Slider) nachziehen.
@@ -1109,9 +1193,33 @@ if (cfg && !customElements.get('consent-kit')) {
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
 
     document.addEventListener('click', (event) => {
-        const opener = event.target.closest?.('[data-consent-kit-open], .consent-kit-open, .consent_manager-show-box, a[href="#consent-kit"]');
+        const opener = event.target.closest?.(OPENERS);
         if (!opener) return;
         event.preventDefault();
         api.open();
+    });
+
+    /*
+     * WCAG 2.2 SC 2.4.11 (Fokus nicht verdeckt): Liegt ein fokussiertes Element der Seite hinter dem nicht-modalen
+     * Hinweis (Box, Leiste), wird es in den freien Bereich gescrollt. Hilft das nicht (etwa ganz oben auf der
+     * Seite), klappt der Hinweis zur schwebenden Schaltflaeche zusammen; sie oeffnet ihn wieder.
+     */
+    document.addEventListener('focusin', (event) => {
+        const element = kit();
+        const dialog = element?.dialog;
+        if (!dialog || element.view !== 'banner' || !dialog.open || dialog.getAttribute('aria-modal') === 'true') return;
+        const target = event.target;
+        // Fokus im Shadow DOM kommt als <consent-kit> an.
+        if (!(target instanceof Element) || target === element || element.contains(target)) return;
+        const covered = () => {
+            const box = dialog.getBoundingClientRect();
+            const rect = target.getBoundingClientRect();
+            return box.height && !(rect.bottom <= box.top || rect.top >= box.bottom || rect.right <= box.left || rect.left >= box.right) ? [box, rect] : null;
+        };
+        const hit = covered();
+        if (!hit) return;
+        const [box, rect] = hit;
+        window.scrollBy({ top: box.top > window.innerHeight / 2 ? rect.bottom - box.top + 16 : rect.top - box.bottom - 16, behavior: 'instant' });
+        if (covered()) element.minimize();
     });
 }

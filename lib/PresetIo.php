@@ -127,6 +127,7 @@ final class PresetIo
             'group' => $group,
             'provider' => (string) $service['provider'],
             'privacy_url' => (string) $service['privacy_url'],
+            'third_country' => (string) ($service['third_country'] ?? ''),
             'description' => (array) $service['description'],
             'params' => self::exportParams($service),
         ];

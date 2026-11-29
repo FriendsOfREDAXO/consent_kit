@@ -6,6 +6,7 @@
       "group": "media",
       "provider": "Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland",
       "privacy_url": "https://policies.google.com/privacy",
+      "third_country": "USA",
       "description": {
         "de": "Einbettung von Videos der Plattform YouTube. Beim Laden des Videos wird die IP-Adresse an Google übertragen, und es können Cookies gesetzt werden; der erweiterte Datenschutzmodus (youtube-nocookie.com) verhindert laut Google lediglich die Personalisierung anhand der Wiedergabe.",
         "en": "Embeds videos from the YouTube platform. Loading a video transfers the IP address to Google and cookies may be set; according to Google, privacy-enhanced mode (youtube-nocookie.com) only prevents personalisation based on the view.",
@@ -151,7 +152,7 @@
         "https://policies.google.com/technologies/cookies",
         "https://support.google.com/youtube/answer/171780"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "vimeo",
@@ -159,6 +160,7 @@
       "group": "media",
       "provider": "Vimeo.com, Inc., 330 West 34th Street, 10th Floor, New York, New York 10001, USA",
       "privacy_url": "https://vimeo.com/privacy",
+      "third_country": "USA",
       "description": {
         "de": "Einbettung von Videos der Plattform Vimeo. Beim Laden des Players wird die IP-Adresse an Vimeo übertragen, und es werden Cookies gesetzt.",
         "en": "Embeds videos from the Vimeo platform. Loading the player transfers the IP address to Vimeo and cookies are set.",
@@ -228,6 +230,57 @@
             "it": "Definisce i feature flag attivati dal proprietario del video.",
             "fr": "Définit les feature flags activés par le propriétaire de la vidéo.",
             "es": "Establece los indicadores de funciones (feature flags) activados por el propietario del vídeo."
+          }
+        },
+        {
+          "type": "cookie",
+          "name": "*_password",
+          "host": ".vimeo.com",
+          "duration": {
+            "value": 0,
+            "unit": "session"
+          },
+          "purpose": {
+            "de": "Speichert ein verschlüsseltes Passwort für ein passwortgeschütztes Video.",
+            "en": "Stores an encoded password for a password-protected video.",
+            "nl": "Slaat een gecodeerd wachtwoord op voor een met een wachtwoord beveiligde video.",
+            "it": "Memorizza una password codificata per un video protetto da password.",
+            "fr": "Enregistre un mot de passe encodé pour une vidéo protégée par mot de passe.",
+            "es": "Almacena una contraseña codificada para un vídeo protegido con contraseña."
+          }
+        },
+        {
+          "type": "cookie",
+          "name": "*_webinar_registrant",
+          "host": ".vimeo.com",
+          "duration": {
+            "value": 7,
+            "unit": "days"
+          },
+          "purpose": {
+            "de": "Speichert die ID einer für ein Webinar registrierten Person.",
+            "en": "Stores the ID of a person registered for a webinar.",
+            "nl": "Slaat de ID op van een persoon die zich voor een webinar heeft aangemeld.",
+            "it": "Memorizza l'ID di una persona registrata a un webinar.",
+            "fr": "Enregistre l’identifiant d’une personne inscrite à un webinaire.",
+            "es": "Almacena el ID de una persona registrada en un webinar."
+          }
+        },
+        {
+          "type": "cookie",
+          "name": "lc_*",
+          "host": ".vimeo.com",
+          "duration": {
+            "value": 7,
+            "unit": "days"
+          },
+          "purpose": {
+            "de": "Speichert die ID einer Person, die ein Registrierungsformular eines Videos ausgefüllt hat.",
+            "en": "Stores the ID of a person who submitted a video registration form.",
+            "nl": "Slaat de ID op van een persoon die een registratieformulier bij een video heeft ingevuld.",
+            "it": "Memorizza l'ID di una persona che ha inviato il modulo di registrazione di un video.",
+            "fr": "Enregistre l’identifiant d’une personne ayant envoyé le formulaire d’inscription d’une vidéo.",
+            "es": "Almacena el ID de una persona que ha enviado el formulario de registro de un vídeo."
           }
         },
         {
@@ -302,9 +355,10 @@
       "sources": [
         "https://help.vimeo.com/hc/en-us/articles/26080940921361-Vimeo-Player-Cookies",
         "https://vimeo.com/cookie_policy",
-        "https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/"
+        "https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/",
+        "https://vimeo.com/legal/privacy/policy"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "google_maps",
@@ -312,6 +366,7 @@
       "group": "media",
       "provider": "Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland",
       "privacy_url": "https://policies.google.com/privacy",
+      "third_country": "USA",
       "description": {
         "de": "Einbettung interaktiver Karten von Google Maps. Beim Laden der Karte wird die IP-Adresse an Google übertragen, und es können Cookies gesetzt werden.",
         "en": "Embeds interactive maps from Google Maps. Loading the map transfers the IP address to Google and cookies may be set.",
@@ -354,7 +409,7 @@
         "https://policies.google.com/technologies/cookies",
         "https://developers.google.com/maps/documentation/embed/get-started"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "openstreetmap",
@@ -393,6 +448,7 @@
       "group": "media",
       "provider": "Spotify AB, Regeringsgatan 19, 111 53 Stockholm, Sweden",
       "privacy_url": "https://www.spotify.com/de-en/legal/privacy-policy/",
+      "third_country": "USA",
       "description": {
         "de": "Einbettung des Spotify-Players für Musik und Podcasts. Beim Laden des Players wird die IP-Adresse an Spotify übertragen, und es können Cookies gesetzt werden.",
         "en": "Embeds the Spotify player for music and podcasts. Loading the player transfers the IP address to Spotify and cookies may be set.",
@@ -424,6 +480,7 @@
       "group": "media",
       "provider": "SoundCloud Global Limited & Co. KG, Karl-Marx-Strasse 101, 12043 Berlin, Germany",
       "privacy_url": "https://soundcloud.com/pages/privacy",
+      "third_country": "USA",
       "description": {
         "de": "Einbettung des SoundCloud-Players für Audioinhalte. Beim Laden des Players wird die IP-Adresse an SoundCloud übertragen, und es können Cookies gesetzt werden.",
         "en": "Embeds the SoundCloud player for audio content. Loading the player transfers the IP address to SoundCloud and cookies may be set.",
@@ -456,6 +513,7 @@
       "group": "media",
       "provider": "Meta Platforms Ireland Limited, Merrion Road, Dublin 4, D04 X2K5, Ireland",
       "privacy_url": "https://privacycenter.instagram.com/policy",
+      "third_country": "USA",
       "description": {
         "de": "Einbettung von Beiträgen der Plattform Instagram. Beim Laden der Inhalte wird die IP-Adresse an Meta übertragen, und es können Cookies gesetzt werden.",
         "en": "Embeds posts from the Instagram platform. Loading the content transfers the IP address to Meta and cookies may be set.",
@@ -513,6 +571,7 @@
       "group": "media",
       "provider": "Meta Platforms Ireland Limited, Merrion Road, Dublin 4, D04 X2K5, Ireland",
       "privacy_url": "https://www.facebook.com/privacy/policy/",
+      "third_country": "USA",
       "description": {
         "de": "Einbettung von Beiträgen, Videos und sozialen Plugins der Plattform Facebook. Beim Laden der Inhalte wird die IP-Adresse an Meta übertragen, und es können Cookies gesetzt werden.",
         "en": "Embeds posts, videos and social plugins from the Facebook platform. Loading the content transfers the IP address to Meta and cookies may be set.",
@@ -698,6 +757,7 @@
       "group": "media",
       "provider": "X Internet Unlimited Company, One Cumberland Place, Fenian Street, Dublin 2, D02 AX07, Ireland",
       "privacy_url": "https://x.com/en/privacy",
+      "third_country": "USA",
       "description": {
         "de": "Einbettung von Beiträgen und Timelines der Plattform X (ehemals Twitter). Beim Laden der Inhalte werden die IP-Adresse, die besuchte Seite, Browserdaten und Cookie-Informationen an X übertragen.",
         "en": "Embeds posts and timelines from the X platform (formerly Twitter). Loading the content transfers the IP address, the visited page, browser data and cookie information to X.",
@@ -733,6 +793,7 @@
       "group": "media",
       "provider": "TikTok Technology Limited, 10 Earlsfort Terrace, Dublin, D02 T380, Ireland",
       "privacy_url": "https://www.tiktok.com/legal/page/eea/privacy-policy/en",
+      "third_country": "USA, China u. a.",
       "description": {
         "de": "Einbettung von Videos der Plattform TikTok. Beim Laden der Inhalte wird die IP-Adresse an TikTok übertragen, und es können Cookies gesetzt werden.",
         "en": "Embeds videos from the TikTok platform. Loading the content transfers the IP address to TikTok and cookies may be set.",
@@ -774,7 +835,7 @@
         "https://www.tiktok.com/legal/page/global/tiktok-website-cookies-policy/en",
         "https://developers.tiktok.com/doc/embed-videos/"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "podigee",
@@ -815,6 +876,7 @@
       "group": "media",
       "provider": "Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Ireland",
       "privacy_url": "https://www.microsoft.com/privacy/privacystatement",
+      "third_country": "USA",
       "description": {
         "de": "Einbettung von Formularen und Umfragen aus Microsoft Forms. Beim Laden des Formulars wird die IP-Adresse an Microsoft übertragen; Microsoft kann dabei Cookies setzen.",
         "en": "Embeds forms and surveys from Microsoft Forms. Loading the form transfers the IP address to Microsoft; Microsoft may set cookies.",

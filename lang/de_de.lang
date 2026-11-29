@@ -203,7 +203,7 @@ consent_kit_theme_dark = Dunkel
 consent_kit_theme_auto = Automatisch (System)
 consent_kit_theme_help = „Automatisch“ folgt der Einstellung des Besuchers – nur sinnvoll, wenn die Website selbst einen Dark Mode hat.
 consent_kit_trigger = Schwebende Schaltfläche „Datenschutz-Einstellungen“ anzeigen
-consent_kit_trigger_help = Der Widerruf muss so einfach sein wie die Einwilligung. Ohne Schaltfläche bitte einen Link setzen: <code>&lt;a href="#consent-kit"&gt;Datenschutz-Einstellungen&lt;/a&gt;</code>.
+consent_kit_trigger_help = Der Widerruf muss so einfach sein wie die Einwilligung (Art. 7 Abs. 3 DSGVO). Ohne Schaltfläche bitte einen Link setzen: <code>&lt;a href="#consent-kit"&gt;Datenschutz-Einstellungen&lt;/a&gt;</code>. Fehlt ein solcher Link auf einer Seite und liegt eine Entscheidung vor, erscheint die Schaltfläche dort trotzdem.
 consent_kit_trigger_position = Position der Schaltfläche
 consent_kit_section_consent = Einwilligung und Protokoll
 consent_kit_consent_days = Gültigkeit der Entscheidung (Tage)
@@ -572,3 +572,28 @@ consent_kit_embed_only_badge_hint = Holt die Einwilligung am Platzhalter ein –
 consent_kit_check_embed_only_on = Kein Hinweis beim Seitenaufruf: Es sind nur Einbettungen mit Platzhalter aktiv („Hinweis nur, wenn nötig“). Die Platzhalter fragen am Inhalt, die Einstellungen bleiben über Schaltfläche oder Link erreichbar.
 consent_kit_check_embed_only_off = Der Hinweis beim Seitenaufruf wäre nicht nötig – es sind nur Einbettungen mit Platzhalter aktiv. <a href="{0}">Einstellungen → „Hinweis nur, wenn nötig“</a> einschalten, dann fragen nur die Platzhalter.
 consent_kit_check_embed_only_blockers = Der Hinweis erscheint beim Seitenaufruf, weil diese Dienste nicht nur über Platzhalter laden: {0}.
+
+consent_kit_third_country = Verarbeitung außerhalb der EU/des EWR
+consent_kit_third_country_help = Länder außerhalb der EU/des EWR, in denen der Anbieter Daten verarbeitet (Art. 44 ff. DSGVO). Erscheint in den Details des Dienstes und in der Zusammenfassung des Hinweises. Werte aus Vorlagen sind Hinweise zum Prüfdatum der Vorlage – bitte mit der aktuellen Datenschutzerklärung und dem Vertrag mit dem Anbieter abgleichen (Angemessenheitsbeschluss, Standardvertragsklauseln). Leer = innerhalb der EU/des EWR oder unbekannt.
+consent_kit_third_country_placeholder = z. B. USA
+consent_kit_text_summary = Zusammenfassung (Zwecke und Anbieter)
+consent_kit_text_summary_providers = Zusammenfassung: Zahl der Anbieter
+consent_kit_text_summary_providers_one = Zusammenfassung: ein Anbieter
+consent_kit_text_summary_third_country = Zusammenfassung: Drittländer
+consent_kit_text_third_country = Details: Verarbeitung außerhalb der EU/des EWR
+consent_kit_text_consent_info_noid = Datum ohne Einwilligungs-ID
+consent_kit_text_withdraw_note = Hinweis zum Widerruf
+consent_kit_summary = Zusammenfassung im Hinweis
+consent_kit_summary_help = Unter dem Einleitungstext ein Satz mit den Zwecken (Gruppen), der Zahl der Anbieter und – falls eingetragen – den Drittländern. Die erste Ebene soll das konkret nennen (DSK-Orientierungshilfe Digitale Dienste, Rn. 53 und 119). Die Texte stehen unter „Texte“. Standard: an.
+consent_kit_consent_id = Einwilligungs-ID im Cookie
+consent_kit_consent_id_help = Der Cookie trägt eine zufällige ID, die alle Einträge eines Besuchers im Protokoll verknüpft; sie erscheint in den Einstellungen und lässt sich im Protokoll suchen. Ohne sie bekommt jeder Eintrag eine eigene ID und der Cookie enthält keine dauerhafte Kennung – die DSK rät davon ab, für den Nachweis eine langlebige Kennung zu speichern (Orientierungshilfe Digitale Dienste, Rn. 84). Standard für neue Installationen: aus; bestehende Installationen behalten das bisherige Verhalten (an).
+consent_kit_action_embed_once = Einmal geladen (Platzhalter)
+consent_kit_necessary_issue_preset = Vorlage der Gruppe „{0}“
+consent_kit_necessary_issue_gcm = Google Consent Mode
+consent_kit_necessary_issue_hosts = lädt von {0}
+consent_kit_necessary_warning = Dienste in „Notwendig“ laden ohne Einwilligung – zulässig nur, wenn sie unbedingt erforderlich sind (§ 25 Abs. 2 TDDDG). Auffällig: {0}. Bitte prüfen und den Dienst sonst einer anderen Gruppe zuordnen.
+consent_kit_necessary_badge = Prüfen: lädt ohne Einwilligung
+consent_kit_check_necessary = „Notwendig“ lädt ohne Einwilligung – bitte prüfen, ob unbedingt erforderlich (§ 25 Abs. 2 TDDDG): {0}
+consent_kit_revision_summary = Zusammenfassung im Hinweis
+consent_kit_revision_layout = Darstellung
+consent_kit_revision_texts = Angezeigte Texte
