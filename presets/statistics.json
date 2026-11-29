@@ -6,6 +6,7 @@
       "group": "statistics",
       "provider": "Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland",
       "privacy_url": "https://policies.google.com/privacy",
+      "third_country": "USA",
       "description": {
         "de": "Webanalysedienst von Google, der die Nutzung der Website misst und statistisch auswertet. Dabei werden Cookies gesetzt und Nutzungsdaten an Google übertragen.",
         "en": "Web analytics service by Google that measures and statistically evaluates the use of the website. Cookies are set and usage data is transferred to Google.",
@@ -80,7 +81,7 @@
         "https://business.safety.google/adscookies/",
         "https://policies.google.com/privacy"
       ],
-      "verified": "2026-09-21",
+      "verified": "2026-11-29",
       "events": {
         "lead": "gtag('event', 'generate_lead');",
         "registration": "gtag('event', 'sign_up');",
@@ -228,7 +229,7 @@
         "https://matomo.org/faq/general/faq_146/",
         "https://developer.matomo.org/guides/tracking-javascript-guide"
       ],
-      "verified": "2026-09-21",
+      "verified": "2026-11-29",
       "events": {
         "lead": "_paq.push(['trackEvent', 'Conversion', 'Lead', '{{label}}']);",
         "registration": "_paq.push(['trackEvent', 'Conversion', 'Registration', '{{label}}']);",
@@ -242,6 +243,7 @@
       "group": "statistics",
       "provider": "Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Ireland",
       "privacy_url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "third_country": "USA",
       "description": {
         "de": "Analysedienst von Microsoft, der das Nutzungsverhalten mit Heatmaps und Sitzungsaufzeichnungen auswertet. Dabei werden Cookies gesetzt und Interaktionsdaten an Microsoft übertragen.",
         "en": "Analytics service by Microsoft that evaluates user behaviour using heatmaps and session recordings. Cookies are set and interaction data is transferred to Microsoft.",
@@ -377,6 +379,23 @@
         },
         {
           "type": "cookie",
+          "name": "MR",
+          "host": ".bing.com",
+          "duration": {
+            "value": 6,
+            "unit": "months"
+          },
+          "purpose": {
+            "de": "Gibt an, ob die MUID aktualisiert werden soll.",
+            "en": "Indicates whether to refresh the MUID.",
+            "nl": "Geeft aan of de MUID vernieuwd moet worden.",
+            "it": "Indica se il MUID deve essere aggiornato.",
+            "fr": "Indique s’il faut actualiser le MUID.",
+            "es": "Indica si se debe actualizar el MUID."
+          }
+        },
+        {
+          "type": "cookie",
           "name": "SM",
           "host": ".clarity.ms",
           "duration": {
@@ -403,7 +422,7 @@
         "https://github.com/jkwakman/Open-Cookie-Database",
         "https://www.microsoft.com/en-us/privacy/privacystatement"
       ],
-      "verified": "2026-09-21",
+      "verified": "2026-11-29",
       "note": {
         "de": "Microsoft veröffentlicht keine Laufzeiten; sie stammen aus dem Quellcode von clarity-js bzw. aus der Open Cookie Database. Das Script bitte mit dem Code aus dem eigenen Clarity-Projekt vergleichen.",
         "en": "Microsoft does not publish durations; they come from the clarity-js source code and the Open Cookie Database. Please compare the script with the code from your own Clarity project.",
@@ -709,7 +728,7 @@
       "embed_hosts": [],
       "items": [
         {
-          "type": "cookie",
+          "type": "local_storage",
           "name": "_et_coid",
           "host": "",
           "duration": {
@@ -726,7 +745,7 @@
           }
         },
         {
-          "type": "cookie",
+          "type": "local_storage",
           "name": "et_allow_cookies",
           "host": "",
           "duration": {
@@ -743,7 +762,7 @@
           }
         },
         {
-          "type": "cookie",
+          "type": "local_storage",
           "name": "et_oi_v2",
           "host": "",
           "duration": {
@@ -757,6 +776,23 @@
             "it": "Memorizza l'opposizione (opt-out) o il consenso (opt-in); in caso di opposizione la durata è di 50 anni.",
             "fr": "Enregistre l’opposition (opt-out) ou le consentement (opt-in) ; en cas d’opposition, la durée est de 50 ans.",
             "es": "Almacena la oposición (opt-out) o el consentimiento (opt-in); en caso de oposición, la duración es de 50 años."
+          }
+        },
+        {
+          "type": "local_storage",
+          "name": "et_oi_services",
+          "host": "",
+          "duration": {
+            "value": 720,
+            "unit": "days"
+          },
+          "purpose": {
+            "de": "Speichert die vom Nutzer gewählten Kategorien und Anbieter, wenn der etracker Consent Manager verwendet wird.",
+            "en": "Stores the categories and providers selected by the user when the etracker Consent Manager is used.",
+            "nl": "Slaat de door de gebruiker gekozen categorieën en aanbieders op wanneer de etracker Consent Manager wordt gebruikt.",
+            "it": "Memorizza le categorie e i fornitori scelti dall'utente quando si utilizza l'etracker Consent Manager.",
+            "fr": "Enregistre les catégories et fournisseurs choisis par l’utilisateur lorsque l’etracker Consent Manager est utilisé.",
+            "es": "Almacena las categorías y proveedores elegidos por el usuario cuando se utiliza el etracker Consent Manager."
           }
         },
         {
@@ -852,7 +888,7 @@
         "https://www.etracker.com/datenschutzerklaerung/",
         "https://www.etracker.com/impressum/"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "plausible",
@@ -898,7 +934,7 @@
         "https://plausible.io/privacy",
         "https://plausible.io/imprint"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     }
   ]
 }

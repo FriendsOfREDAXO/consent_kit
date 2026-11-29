@@ -6,6 +6,7 @@
       "group": "marketing",
       "provider": "Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland",
       "privacy_url": "https://policies.google.com/privacy",
+      "third_country": "USA",
       "description": {
         "de": "Tag-Management-System von Google, über das weitere Skripte (Tags) geladen werden. Laut Google erfasst der Tag Manager selbst keine Informationen über Besucher; die darüber ausgelösten Tags benötigen jeweils eine eigene Einwilligungssteuerung.",
         "en": "Tag management system by Google used to load further scripts (tags). According to Google, Tag Manager itself does not collect information about visitors; tags fired through it each need their own consent handling.",
@@ -43,7 +44,7 @@
         "https://business.safety.google/adscookies/",
         "https://policies.google.com/privacy"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "google_ads",
@@ -51,6 +52,7 @@
       "group": "marketing",
       "provider": "Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland",
       "privacy_url": "https://policies.google.com/privacy",
+      "third_country": "USA",
       "description": {
         "de": "Werbedienst von Google zur Messung von Conversions nach Anzeigenklicks und zur Bildung von Remarketing-Zielgruppen. Dabei werden Cookies gesetzt und Daten an Google übertragen.",
         "en": "Advertising service by Google for measuring conversions after ad clicks and for building remarketing audiences. Cookies are set and data is transferred to Google.",
@@ -229,7 +231,7 @@
         "https://developers.google.com/tag-platform/gtagjs/install",
         "https://policies.google.com/privacy"
       ],
-      "verified": "2026-09-21",
+      "verified": "2026-11-29",
       "events": {
         "lead": "gtag('event', 'conversion', { send_to: '{{conversion_id}}/{{label}}' });",
         "registration": "gtag('event', 'conversion', { send_to: '{{conversion_id}}/{{label}}' });",
@@ -243,6 +245,7 @@
       "group": "marketing",
       "provider": "Meta Platforms Ireland Limited, Merrion Road, Dublin 4, D04 X2K5, Ireland",
       "privacy_url": "https://www.facebook.com/privacy/policy/",
+      "third_country": "USA",
       "description": {
         "de": "Tracking-Pixel von Meta (Facebook, Instagram) zur Messung von Werbekampagnen und zur Bildung von Zielgruppen. Dabei werden Cookies gesetzt und Nutzungsdaten an Meta übertragen.",
         "en": "Tracking pixel by Meta (Facebook, Instagram) for measuring advertising campaigns and building audiences. Cookies are set and usage data is transferred to Meta.",
@@ -347,6 +350,7 @@
       "group": "marketing",
       "provider": "LinkedIn Ireland Unlimited Company, Wilton Place, Dublin 2, Ireland",
       "privacy_url": "https://www.linkedin.com/legal/privacy-policy",
+      "third_country": "USA",
       "description": {
         "de": "Tracking-Tag von LinkedIn für Conversion-Messung, Retargeting und Website-Analysen zu LinkedIn-Kampagnen. Dabei werden Cookies gesetzt und Daten an LinkedIn übertragen.",
         "en": "Tracking tag by LinkedIn for conversion tracking, retargeting and website analytics for LinkedIn campaigns. Cookies are set and data is transferred to LinkedIn.",
@@ -572,7 +576,7 @@
         "https://www.linkedin.com/legal/privacy-policy",
         "https://www.linkedin.com/legal/impressum"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "tiktok_pixel",
@@ -580,6 +584,7 @@
       "group": "marketing",
       "provider": "TikTok Technology Limited, 10 Earlsfort Terrace, Dublin, D02 T380, Ireland",
       "privacy_url": "https://www.tiktok.com/legal/page/eea/privacy-policy/en",
+      "third_country": "USA, Malaysia, Singapur, China u. a.",
       "description": {
         "de": "Tracking-Pixel von TikTok zur Messung und Optimierung von Werbekampagnen. Dabei werden Cookies gesetzt und Nutzungsdaten an TikTok übertragen.",
         "en": "Tracking pixel by TikTok for measuring and optimizing advertising campaigns. Cookies are set and usage data is transferred to TikTok.",
@@ -700,9 +705,10 @@
       "sources": [
         "https://ads.tiktok.com/help/article/using-cookies-with-tiktok-pixel",
         "https://ads.tiktok.com/help/article/how-to-use-cookies-with-tiktok-pixel",
-        "https://www.tiktok.com/legal/page/eea/privacy-policy/en"
+        "https://www.tiktok.com/legal/page/eea/privacy-policy/en",
+        "https://www.tiktok.com/legal/page/eea/transferee-countries/en"
       ],
-      "verified": "2026-09-21",
+      "verified": "2026-11-29",
       "note": {
         "de": "Das Script stammt nicht von einer öffentlich einsehbaren Herstellerseite, weil der Anbieter es nur im Kundenkonto ausgibt. Bitte mit dem Code aus dem eigenen Konto vergleichen.",
         "en": "The script does not come from a publicly accessible vendor page because the vendor only issues it inside the customer account. Please compare it with the code from your own account.",
@@ -718,6 +724,7 @@
       "group": "marketing",
       "provider": "Pinterest Europe Ltd., Waterloo Exchange, 3rd Floor, Waterloo Road, Dublin 4, Ireland",
       "privacy_url": "https://policy.pinterest.com/en/privacy-policy",
+      "third_country": "USA",
       "description": {
         "de": "Tracking-Tag von Pinterest zur Messung von Conversions und zur Bildung von Zielgruppen für Pinterest-Anzeigen. Dabei werden Cookies gesetzt und Daten an Pinterest übertragen.",
         "en": "Tracking tag by Pinterest for measuring conversions and building audiences for Pinterest ads. Cookies are set and data is transferred to Pinterest.",
@@ -782,6 +789,74 @@
             "fr": "Déposé par le Pinterest Tag lorsqu’une correspondance est établie sans cookies existants (p. ex. Enhanced Match).",
             "es": "Se instala mediante el Pinterest Tag cuando se consigue una asociación sin que existan cookies (p. ej., Enhanced Match)."
           }
+        },
+        {
+          "type": "cookie",
+          "name": "_pin_unauth",
+          "host": "",
+          "duration": {
+            "value": 1,
+            "unit": "years"
+          },
+          "purpose": {
+            "de": "Eindeutige Kennung, die Aktionen von Nutzern gruppiert, die Pinterest nicht zuordnen kann.",
+            "en": "Unique identifier that groups actions for users Pinterest cannot identify.",
+            "nl": "Unieke identificatie die acties groepeert van gebruikers die Pinterest niet kan identificeren.",
+            "it": "Identificativo univoco che raggruppa le azioni degli utenti che Pinterest non riesce a identificare.",
+            "fr": "Identifiant unique qui regroupe les actions des utilisateurs que Pinterest ne peut pas identifier.",
+            "es": "Identificador único que agrupa las acciones de los usuarios que Pinterest no puede identificar."
+          }
+        },
+        {
+          "type": "cookie",
+          "name": "_pinterest_ct_ua",
+          "host": ".pinterest.com",
+          "duration": {
+            "value": 1,
+            "unit": "years"
+          },
+          "purpose": {
+            "de": "Wie _pin_unauth, aber als Drittanbieter-Cookie von Pinterest.",
+            "en": "Same as _pin_unauth, but as a third-party cookie set by Pinterest.",
+            "nl": "Zoals _pin_unauth, maar als cookie van derden van Pinterest.",
+            "it": "Come _pin_unauth, ma come cookie di terze parti di Pinterest.",
+            "fr": "Comme _pin_unauth, mais en tant que cookie tiers de Pinterest.",
+            "es": "Igual que _pin_unauth, pero como cookie de terceros de Pinterest."
+          }
+        },
+        {
+          "type": "cookie",
+          "name": "_routing_id",
+          "host": "",
+          "duration": {
+            "value": 1,
+            "unit": "years"
+          },
+          "purpose": {
+            "de": "Zufallswert, mit dem Pinterest die Einführung von Änderungen steuert.",
+            "en": "Randomised value Pinterest uses to manage the rollout of changes.",
+            "nl": "Willekeurige waarde waarmee Pinterest de uitrol van wijzigingen beheert.",
+            "it": "Valore casuale con cui Pinterest gestisce il rilascio di modifiche.",
+            "fr": "Valeur aléatoire utilisée par Pinterest pour gérer le déploiement de modifications.",
+            "es": "Valor aleatorio con el que Pinterest gestiona la implantación de cambios."
+          }
+        },
+        {
+          "type": "cookie",
+          "name": "_pin_aem",
+          "host": "",
+          "duration": {
+            "value": 1,
+            "unit": "years"
+          },
+          "purpose": {
+            "de": "Speichert (in bestimmten Regionen) gehashte Kundendaten aus dem automatischen Enhanced Match.",
+            "en": "Stores (in certain regions) hashed customer information collected through automatic enhanced match.",
+            "nl": "Slaat (in bepaalde regio’s) gehashte klantgegevens uit automatische Enhanced Match op.",
+            "it": "Memorizza (in alcune regioni) dati cliente sottoposti a hash raccolti tramite Enhanced Match automatico.",
+            "fr": "Enregistre (dans certaines régions) des informations client hachées issues de l’Enhanced Match automatique.",
+            "es": "Almacena (en determinadas regiones) datos de clientes con hash obtenidos mediante Enhanced Match automático."
+          }
         }
       ],
       "sources": [
@@ -790,7 +865,7 @@
         "https://github.com/jkwakman/Open-Cookie-Database",
         "https://policy.pinterest.com/en/privacy-policy"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "microsoft_uet",
@@ -798,6 +873,7 @@
       "group": "marketing",
       "provider": "Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Ireland",
       "privacy_url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "third_country": "USA",
       "description": {
         "de": "Universal Event Tracking von Microsoft Advertising zur Conversion-Messung und für Remarketing. Dabei werden Cookies gesetzt und Daten an Microsoft übertragen.",
         "en": "Universal Event Tracking by Microsoft Advertising for conversion measurement and remarketing. Cookies are set and data is transferred to Microsoft.",
@@ -913,6 +989,74 @@
             "fr": "ID de visiteur unique et pseudonymisé, sous forme de cookie partitionné.",
             "es": "ID de visitante único y seudonimizado como cookie particionada."
           }
+        },
+        {
+          "type": "local_storage",
+          "name": "_uetsid",
+          "host": "",
+          "duration": {
+            "value": 1,
+            "unit": "days"
+          },
+          "purpose": {
+            "de": "Sicherungskopie der Sitzungs-ID aus dem Cookie _uetsid.",
+            "en": "Backup copy of the session ID from the _uetsid cookie.",
+            "nl": "Reservekopie van de sessie-ID uit het cookie _uetsid.",
+            "it": "Copia di backup dell’ID di sessione del cookie _uetsid.",
+            "fr": "Copie de sauvegarde de l’ID de session du cookie _uetsid.",
+            "es": "Copia de seguridad del ID de sesión de la cookie _uetsid."
+          }
+        },
+        {
+          "type": "local_storage",
+          "name": "_uetvid",
+          "host": "",
+          "duration": {
+            "value": 390,
+            "unit": "days"
+          },
+          "purpose": {
+            "de": "Sicherungskopie der Besucher-ID aus dem Cookie _uetvid.",
+            "en": "Backup copy of the visitor ID from the _uetvid cookie.",
+            "nl": "Reservekopie van de bezoekers-ID uit het cookie _uetvid.",
+            "it": "Copia di backup dell’ID visitatore del cookie _uetvid.",
+            "fr": "Copie de sauvegarde de l’ID de visiteur du cookie _uetvid.",
+            "es": "Copia de seguridad del ID de visitante de la cookie _uetvid."
+          }
+        },
+        {
+          "type": "local_storage",
+          "name": "_uetmsclkid",
+          "host": "",
+          "duration": {
+            "value": 90,
+            "unit": "days"
+          },
+          "purpose": {
+            "de": "Sicherungskopie der Microsoft-Klick-ID aus dem Cookie _uetmsclkid.",
+            "en": "Backup copy of the Microsoft click ID from the _uetmsclkid cookie.",
+            "nl": "Reservekopie van de Microsoft-klik-ID uit het cookie _uetmsclkid.",
+            "it": "Copia di backup dell’ID clic Microsoft del cookie _uetmsclkid.",
+            "fr": "Copie de sauvegarde de l’ID de clic Microsoft du cookie _uetmsclkid.",
+            "es": "Copia de seguridad del ID de clic de Microsoft de la cookie _uetmsclkid."
+          }
+        },
+        {
+          "type": "local_storage",
+          "name": "_uet*_exp",
+          "host": "",
+          "duration": {
+            "value": 390,
+            "unit": "days"
+          },
+          "purpose": {
+            "de": "Speichert das Ablaufdatum der jeweiligen Sicherungskopie im lokalen Speicher.",
+            "en": "Stores the expiry date of the corresponding backup copy in local storage.",
+            "nl": "Slaat de vervaldatum van de betreffende reservekopie in de lokale opslag op.",
+            "it": "Memorizza la data di scadenza della relativa copia di backup nella memoria locale.",
+            "fr": "Enregistre la date d’expiration de la copie de sauvegarde correspondante dans le stockage local.",
+            "es": "Almacena la fecha de caducidad de la copia de seguridad correspondiente en el almacenamiento local."
+          }
         }
       ],
       "sources": [
@@ -922,14 +1066,14 @@
         "https://github.com/jkwakman/Open-Cookie-Database",
         "https://www.microsoft.com/en-us/privacy/privacystatement"
       ],
-      "verified": "2026-09-21",
+      "verified": "2026-11-29",
       "note": {
-        "de": "Microsoft veröffentlicht keine Laufzeiten; sie stammen aus dem Quellcode von bat.js bzw. aus der Open Cookie Database.",
-        "en": "Microsoft does not publish durations; they come from the bat.js source code and the Open Cookie Database.",
-        "nl": "Microsoft publiceert geen looptijden; deze komen uit de broncode van bat.js of uit de Open Cookie Database.",
-        "it": "Microsoft non pubblica le durate; provengono dal codice sorgente di bat.js o dall'Open Cookie Database.",
-        "fr": "Microsoft ne publie pas de durées ; elles proviennent du code source de bat.js ou de l’Open Cookie Database.",
-        "es": "Microsoft no publica las duraciones; proceden del código fuente de bat.js o de la Open Cookie Database."
+        "de": "Microsoft veröffentlicht keine Laufzeiten; sie stammen aus dem Quellcode von bat.js bzw. aus der Open Cookie Database. Die Einträge im lokalen Speicher sind Sicherungskopien der Cookies, die bat.js anlegt.",
+        "en": "Microsoft does not publish durations; they come from the bat.js source code and the Open Cookie Database. The local storage entries are backup copies of the cookies created by bat.js.",
+        "nl": "Microsoft publiceert geen looptijden; deze komen uit de broncode van bat.js of uit de Open Cookie Database. De vermeldingen in de lokale opslag zijn reservekopieën van de cookies die bat.js aanmaakt.",
+        "it": "Microsoft non pubblica le durate; provengono dal codice sorgente di bat.js o dall'Open Cookie Database. Le voci nella memoria locale sono copie di backup dei cookie create da bat.js.",
+        "fr": "Microsoft ne publie pas de durées ; elles proviennent du code source de bat.js ou de l’Open Cookie Database. Les entrées du stockage local sont des copies de sauvegarde des cookies créées par bat.js.",
+        "es": "Microsoft no publica las duraciones; proceden del código fuente de bat.js o de la Open Cookie Database. Las entradas del almacenamiento local son copias de seguridad de las cookies que crea bat.js."
       }
     },
     {
@@ -938,6 +1082,7 @@
       "group": "marketing",
       "provider": "HubSpot Ireland Limited (postal contact: HubSpot, Inc., Attn: Privacy and Data Protection Officer, Two Canal Park, Cambridge, MA 02141, USA)",
       "privacy_url": "https://legal.hubspot.com/privacy-policy",
+      "third_country": "USA",
       "description": {
         "de": "Tracking-Code der Marketing- und CRM-Plattform HubSpot, der Besuche auswertet und Besucher mit Kontakten (z. B. nach Formularübermittlung) verknüpft. Dabei werden Cookies gesetzt und Daten an HubSpot übertragen.",
         "en": "Tracking code of the HubSpot marketing and CRM platform that analyses visits and links visitors to contacts (e.g. after a form submission). Cookies are set and data is transferred to HubSpot.",
@@ -1087,6 +1232,40 @@
             "fr": "Cookie du fournisseur CDN de HubSpot servant à appliquer des règles de limitation de débit.",
             "es": "Cookie del proveedor de CDN de HubSpot para aplicar reglas de limitación de solicitudes."
           }
+        },
+        {
+          "type": "local_storage",
+          "name": "__hmpl",
+          "host": "",
+          "duration": {
+            "value": 0,
+            "unit": "persistent"
+          },
+          "purpose": {
+            "de": "Metadaten zu den erfassten Tracking-Ereignissen (ohne Einwilligung nur im Sitzungsspeicher).",
+            "en": "Metadata about collected tracking events (without consent only in session storage).",
+            "nl": "Metagegevens over verzamelde trackinggebeurtenissen (zonder toestemming alleen in de sessieopslag).",
+            "it": "Metadati sugli eventi di tracciamento raccolti (senza consenso solo nella memoria di sessione).",
+            "fr": "Métadonnées sur les événements de suivi collectés (sans consentement uniquement dans le stockage de session).",
+            "es": "Metadatos sobre los eventos de seguimiento recopilados (sin consentimiento solo en el almacenamiento de sesión)."
+          }
+        },
+        {
+          "type": "local_storage",
+          "name": "hublytics_events_53",
+          "host": "",
+          "duration": {
+            "value": 0,
+            "unit": "persistent"
+          },
+          "purpose": {
+            "de": "Zwischenspeicher für Tracking-Ereignisse, bevor sie an HubSpot gesendet werden.",
+            "en": "Temporarily holds tracking events before they are sent to HubSpot.",
+            "nl": "Tijdelijke opslag voor trackinggebeurtenissen voordat ze naar HubSpot worden verzonden.",
+            "it": "Memorizza temporaneamente gli eventi di tracciamento prima dell’invio a HubSpot.",
+            "fr": "Stocke temporairement les événements de suivi avant leur envoi à HubSpot.",
+            "es": "Almacena temporalmente los eventos de seguimiento antes de enviarlos a HubSpot."
+          }
         }
       ],
       "sources": [
@@ -1094,7 +1273,7 @@
         "https://developers.hubspot.com/docs/api-reference/latest/account/settings/consent-banner/consent-banner-api",
         "https://legal.hubspot.com/privacy-policy"
       ],
-      "verified": "2026-09-21",
+      "verified": "2026-11-29",
       "note": {
         "de": "Das Script stammt nicht von einer öffentlich einsehbaren Herstellerseite, weil der Anbieter es nur im Kundenkonto ausgibt. Bitte mit dem Code aus dem eigenen Konto vergleichen. EU-Konten nutzen ggf. einen anderen Script-Host (js-eu1).",
         "en": "The script does not come from a publicly accessible vendor page because the vendor only issues it inside the customer account. Please compare it with the code from your own account. EU accounts may use a different script host (js-eu1).",
@@ -1110,6 +1289,7 @@
       "group": "marketing",
       "provider": "OpenAI Ireland Limited, 1st Floor, The Liffey Trust Centre, 117-126 Sheriff Street Upper, Dublin 1, D01 YC43, Ireland",
       "privacy_url": "https://openai.com/policies/eu-privacy-policy/",
+      "third_country": "USA",
       "description": {
         "de": "Messpixel von OpenAI zur Erfolgsmessung von Anzeigen in ChatGPT. Ordnet Aktionen auf der Website (z. B. Anfragen oder Käufe) Anzeigenklicks zu; dazu werden Cookies gesetzt und Ereignisdaten an OpenAI übertragen.",
         "en": "Measurement pixel by OpenAI for attributing conversions to ads in ChatGPT. Assigns actions on the website (e.g. enquiries or purchases) to ad clicks; cookies are set and event data is transferred to OpenAI.",
@@ -1189,7 +1369,7 @@
         "https://developers.openai.com/ads/supported-events",
         "https://openai.com/policies/eu-privacy-policy/"
       ],
-      "verified": "2026-09-22",
+      "verified": "2026-11-29",
       "events": {
         "lead": "oaiq(\"measure\", \"lead_created\", { type: \"customer_action\" });",
         "registration": "oaiq(\"measure\", \"registration_completed\", { type: \"customer_action\" });",
@@ -1203,6 +1383,7 @@
       "group": "marketing",
       "provider": "OpenAI Ireland Limited, 1st Floor, The Liffey Trust Centre, 117-126 Sheriff Street Upper, Dublin 1, D01 YC43, Ireland",
       "privacy_url": "https://openai.com/policies/eu-privacy-policy/",
+      "third_country": "USA",
       "description": {
         "de": "Messpixel von OpenAI zur Erfolgsmessung von Anzeigen in ChatGPT – geladen nur für Besucher, die über eine Anzeige in ChatGPT kommen (Klick-Kennung oppref in der Adresse) oder in den letzten 30 Tagen gekommen sind. Ordnet Aktionen auf der Website (z. B. Anfragen) Anzeigenklicks zu; dazu werden Cookies gesetzt und Ereignisdaten an OpenAI übertragen.",
         "en": "Measurement pixel by OpenAI for attributing conversions to ads in ChatGPT – loaded only for visitors arriving via an ad in ChatGPT (click reference oppref in the URL) or who did so within the last 30 days. Assigns actions on the website (e.g. enquiries) to ad clicks; cookies are set and event data is transferred to OpenAI.",
@@ -1299,7 +1480,7 @@
         "https://developers.openai.com/ads/supported-events",
         "https://openai.com/policies/eu-privacy-policy/"
       ],
-      "verified": "2026-10-19",
+      "verified": "2026-11-29",
       "events": {
         "lead": "oaiq(\"measure\", \"lead_created\", { type: \"customer_action\" });",
         "registration": "oaiq(\"measure\", \"registration_completed\", { type: \"customer_action\" });",
@@ -1313,6 +1494,7 @@
       "group": "marketing",
       "provider": "Dealfront Group GmbH, Durlacher Allee 73, 76131 Karlsruhe, Deutschland",
       "privacy_url": "https://www.leadfeeder.com/privacy/privacy-notice/",
+      "third_country": "",
       "description": {
         "de": "B2B-Besuchererkennung von Leadfeeder (Dealfront): Erkennt anhand der IP-Adresse, welche Unternehmen die Website besuchen, und wertet die aufgerufenen Seiten für Vertrieb und Marketing aus. Dabei werden Cookies gesetzt und Daten an Dealfront übertragen.",
         "en": "B2B visitor identification by Leadfeeder (Dealfront): identifies the companies visiting the website by their IP address and analyses the pages viewed for sales and marketing. Cookies are set and data is transferred to Dealfront.",
@@ -1446,7 +1628,7 @@
         "https://www.leadfeeder.com/cookies-and-tracking/",
         "https://www.leadfeeder.com/privacy/privacy-notice/"
       ],
-      "verified": "2026-11-11"
+      "verified": "2026-11-29"
     }
   ]
 }

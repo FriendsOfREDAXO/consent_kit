@@ -1,0 +1,7 @@
+# Stand der Dienst-Vorlagen (geschrieben von tools/presets-update.php)
+source: KLXM/consent_kit_base (lokale Arbeitskopie consent_kit_base)
+ref: main
+commit: 8f28960a768e53f21d5a9a49f0e363b51001c294
+commit_date: 2026-11-29T18:58:46+01:00
+updated: 2026-11-29
+presets: 41
