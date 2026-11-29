@@ -6,6 +6,7 @@
       "group": "statistics",
       "provider": "Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland",
       "privacy_url": "https://policies.google.com/privacy",
+      "third_country": "USA",
       "description": {
         "de": "Webanalysedienst von Google, der die Nutzung der Website misst und statistisch auswertet. Dabei werden Cookies gesetzt und Nutzungsdaten an Google übertragen. Das Tag wird über den Google Tag Manager ausgespielt; die Einwilligung wird per Consent Mode an das Tag übermittelt.",
         "en": "Web analytics service by Google that measures and statistically evaluates the use of the website. Cookies are set and usage data is transferred to Google. The tag is delivered via Google Tag Manager; consent is passed to the tag via Consent Mode.",
@@ -66,7 +67,7 @@
         "https://business.safety.google/adscookies/",
         "https://policies.google.com/privacy"
       ],
-      "verified": "2026-09-21",
+      "verified": "2026-11-29",
       "note": {
         "de": "Diese Vorlage lädt selbst nichts. Sie setzt voraus, dass das Tag im Google Tag Manager mit aktivierter Einwilligungsprüfung (Consent Mode) eingerichtet ist.",
         "en": "This preset loads nothing itself. It requires the tag in Google Tag Manager to be set up with consent checks (Consent Mode) enabled.",
@@ -88,6 +89,7 @@
       "group": "marketing",
       "provider": "Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland",
       "privacy_url": "https://policies.google.com/privacy",
+      "third_country": "USA",
       "description": {
         "de": "Werbedienst von Google zur Messung von Conversions nach Anzeigenklicks und zur Bildung von Remarketing-Zielgruppen. Dabei werden Cookies gesetzt und Daten an Google übertragen. Das Tag wird über den Google Tag Manager ausgespielt; die Einwilligung wird per Consent Mode an das Tag übermittelt.",
         "en": "Advertising service by Google for measuring conversions after ad clicks and for building remarketing audiences. Cookies are set and data is transferred to Google. The tag is delivered via Google Tag Manager; consent is passed to the tag via Consent Mode.",
@@ -244,6 +246,23 @@
             "fr": "Sert à afficher des annonces Google sur des sites web extérieurs à Google ; si la personnalisation est activée, sert également à personnaliser les annonces.",
             "es": "Sirve para mostrar publicidad de Google en sitios web ajenos a Google; si la personalización está activada, también para personalizar los anuncios."
           }
+        },
+        {
+          "type": "cookie",
+          "name": "FPGCLAW",
+          "host": "",
+          "duration": {
+            "value": 90,
+            "unit": "days"
+          },
+          "purpose": {
+            "de": "Von Google den Kategorien Analyse, Werbung und Sicherheit zugeordnetes Cookie für Google Ads.",
+            "en": "Cookie for Google Ads assigned by Google to the categories analytics, advertising and security.",
+            "nl": "Door Google aan de categorieën analyse, advertenties en beveiliging toegewezen cookie voor Google Ads.",
+            "it": "Cookie per Google Ads assegnato da Google alle categorie analisi, pubblicità e sicurezza.",
+            "fr": "Cookie pour Google Ads, classé par Google dans les catégories analyse, publicité et sécurité.",
+            "es": "Cookie de Google Ads que Google asigna a las categorías de análisis, publicidad y seguridad."
+          }
         }
       ],
       "sources": [
@@ -252,7 +271,7 @@
         "https://developers.google.com/tag-platform/gtagjs/install",
         "https://policies.google.com/privacy"
       ],
-      "verified": "2026-09-21",
+      "verified": "2026-11-29",
       "note": {
         "de": "Diese Vorlage lädt selbst nichts. Sie setzt voraus, dass das Tag im Google Tag Manager mit aktivierter Einwilligungsprüfung (Consent Mode) eingerichtet ist.",
         "en": "This preset loads nothing itself. It requires the tag in Google Tag Manager to be set up with consent checks (Consent Mode) enabled.",

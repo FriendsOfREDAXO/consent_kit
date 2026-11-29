@@ -6,6 +6,7 @@
       "group": "functional",
       "provider": "Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland",
       "privacy_url": "https://policies.google.com/privacy",
+      "third_country": "USA",
       "description": {
         "de": "Schutz von Formularen vor automatisierten Zugriffen durch eine Risikoanalyse. Beim Laden wird die IP-Adresse an Google übertragen, und es wird ein Cookie gesetzt.",
         "en": "Protects forms against automated access by means of a risk analysis. Loading the service transfers the IP address to Google and a cookie is set.",
@@ -46,7 +47,7 @@
         "https://docs.cloud.google.com/recaptcha/docs/faq",
         "https://github.com/jkwakman/Open-Cookie-Database"
       ],
-      "verified": "2026-09-21",
+      "verified": "2026-11-29",
       "note": {
         "de": "Google dokumentiert das Cookie _GRECAPTCHA, aber keine Laufzeit. Die 179 Tage stammen aus der Open Cookie Database.",
         "en": "Google documents the _GRECAPTCHA cookie but no duration. The 179 days come from the Open Cookie Database.",
@@ -62,6 +63,7 @@
       "group": "functional",
       "provider": "Intuition Machines, Inc., 1065 SW 8th St #704, Miami FL 33130, USA",
       "privacy_url": "https://www.hcaptcha.com/privacy",
+      "third_country": "USA",
       "description": {
         "de": "Schutz von Formularen vor automatisierten Zugriffen. Beim Laden wird die IP-Adresse an den Anbieter übertragen, und es werden Cookies gesetzt.",
         "en": "Protects forms against automated access. Loading the service transfers the IP address to the provider and cookies are set.",
@@ -134,7 +136,7 @@
       "sources": [
         "https://www.hcaptcha.com/privacy"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "cloudflare_turnstile",
@@ -142,6 +144,7 @@
       "group": "functional",
       "provider": "Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA",
       "privacy_url": "https://www.cloudflare.com/privacypolicy/",
+      "third_country": "USA",
       "description": {
         "de": "Schutz von Formularen vor automatisierten Zugriffen. Beim Laden werden die IP-Adresse und weitere Browsersignale an Cloudflare übertragen; nur bei aktivierter Pre-Clearance wird zusätzlich das Cookie cf_clearance mit einer vom Betreiber konfigurierten Dauer gesetzt.",
         "en": "Protects forms against automated access. Loading the service transfers the IP address and further browser signals to Cloudflare; only with pre-clearance enabled the cookie cf_clearance is additionally set with a duration configured by the site operator.",
@@ -162,9 +165,10 @@
       "sources": [
         "https://www.cloudflare.com/turnstile-privacy-policy/",
         "https://developers.cloudflare.com/cloudflare-challenges/concepts/clearance/",
-        "https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/"
+        "https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/",
+        "https://developers.cloudflare.com/turnstile/concepts/pre-clearance-support/"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "friendly_captcha",
@@ -192,7 +196,7 @@
       "sources": [
         "https://friendlycaptcha.com/legal/privacy-end-users/"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "google_fonts",
@@ -200,6 +204,7 @@
       "group": "functional",
       "provider": "Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland",
       "privacy_url": "https://policies.google.com/privacy",
+      "third_country": "USA",
       "description": {
         "de": "Laden von Schriftarten von Servern von Google. Dabei werden die IP-Adresse, die angeforderte URL und Browserangaben an Google übertragen; Cookies werden laut Google nicht gesetzt.",
         "en": "Loads fonts from Google servers. This transfers the IP address, the requested URL and browser details to Google; according to Google no cookies are set.",
@@ -218,9 +223,10 @@
       "embed_hosts": [],
       "items": [],
       "sources": [
-        "https://fonts.google.com/faq"
+        "https://fonts.google.com/faq",
+        "https://developers.google.com/fonts/faq/privacy"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "adobe_fonts",
@@ -228,6 +234,7 @@
       "group": "functional",
       "provider": "Adobe Systems Software Ireland Limited, 4-6 Riverwalk, Citywest Business Park, Dublin 24, Ireland",
       "privacy_url": "https://www.adobe.com/privacy/policy.html",
+      "third_country": "USA, Indien",
       "description": {
         "de": "Laden von Schriftarten von Servern von Adobe. Dabei wird die IP-Adresse an Adobe übertragen; Cookies werden laut Adobe zur Bereitstellung der Schriften nicht gesetzt.",
         "en": "Loads fonts from Adobe servers. This transfers the IP address to Adobe; according to Adobe no cookies are set in order to serve the fonts.",
@@ -249,7 +256,7 @@
         "https://www.adobe.com/privacy/policies/adobe-fonts.html",
         "https://www.adobe.com/privacy/policy.html"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "calendly",
@@ -257,6 +264,7 @@
       "group": "functional",
       "provider": "Calendly, LLC, 115 E Main St., Ste A1B, Buford, GA 30518, USA",
       "privacy_url": "https://calendly.com/legal/privacy-notice",
+      "third_country": "USA",
       "description": {
         "de": "Einbettung der Terminbuchung von Calendly. Beim Laden wird die IP-Adresse an Calendly übertragen, und es können Cookies gesetzt werden.",
         "en": "Embeds Calendly appointment scheduling. Loading the content transfers the IP address to Calendly and cookies may be set.",
@@ -278,9 +286,10 @@
       "items": [],
       "sources": [
         "https://calendly.com/legal/privacy-notice",
-        "https://calendly.com/help/cookies-and-your-calendly-experience"
+        "https://calendly.com/help/cookies-and-your-calendly-experience",
+        "https://calendly.com/help/calendly-cookie-management-and-banner"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "userlike",
@@ -379,7 +388,7 @@
         "https://connect.lime-technologies.com/en/blog/cookies-live-chat-gdpr/",
         "https://docs.lime-connect.com/setup/widget-setup/widget-editor"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "tawk_to",
@@ -387,6 +396,7 @@
       "group": "functional",
       "provider": "tawk.to inc.",
       "privacy_url": "https://www.tawk.to/privacy-policy/",
+      "third_country": "USA",
       "description": {
         "de": "Live-Chat auf der Website. Beim Laden des Chats wird die IP-Adresse an den Anbieter übertragen, und es werden Cookies sowie Einträge im lokalen Speicher angelegt.",
         "en": "Live chat on the website. Loading the chat transfers the IP address to the provider, and cookies as well as local storage entries are created.",
@@ -406,7 +416,7 @@
       "items": [
         {
           "type": "cookie",
-          "name": "tawk_uuid_*",
+          "name": "twk_uuid_*",
           "host": "",
           "duration": {
             "value": 6,
@@ -447,12 +457,12 @@
             "unit": "session"
           },
           "purpose": {
-            "de": "Synchronisiert das Widget über mehrere Browser-Tabs.",
-            "en": "Keeps the widget synchronised across several browser tabs.",
-            "nl": "Synchroniseert de widget over meerdere browsertabbladen.",
-            "it": "Sincronizza il widget tra più schede del browser.",
-            "fr": "Synchronise le widget entre plusieurs onglets du navigateur.",
-            "es": "Sincroniza el widget entre varias pestañas del navegador."
+            "de": "Verhindert, dass mehrere geöffnete Tabs denselben Besucher gleichzeitig verbinden.",
+            "en": "Prevents several open tabs from connecting the same visitor at the same time.",
+            "nl": "Voorkomt dat meerdere geopende tabbladen dezelfde bezoeker tegelijk verbinden.",
+            "it": "Impedisce che più schede aperte colleghino contemporaneamente lo stesso visitatore.",
+            "fr": "Empêche que plusieurs onglets ouverts connectent simultanément le même visiteur.",
+            "es": "Evita que varias pestañas abiertas conecten al mismo visitante a la vez."
           }
         },
         {
@@ -471,13 +481,98 @@
             "fr": "Enregistre un jeton de session afin que le chat soit conservé lors des changements de page.",
             "es": "Almacena un token de sesión para que el chat se mantenga al cambiar de página."
           }
+        },
+        {
+          "type": "local_storage",
+          "name": "twk_*",
+          "host": "",
+          "duration": {
+            "value": 0,
+            "unit": "persistent"
+          },
+          "purpose": {
+            "de": "Merkt sich, mit welchem Chat-Server der Besucher verbunden ist und ob er dem Einwilligungsformular des Chats zugestimmt hat.",
+            "en": "Remembers which chat server the visitor is connected to and whether they accepted the chat's consent form.",
+            "nl": "Onthoudt met welke chatserver de bezoeker is verbonden en of hij het toestemmingsformulier van de chat heeft geaccepteerd.",
+            "it": "Memorizza a quale server di chat è collegato il visitatore e se ha accettato il modulo di consenso della chat.",
+            "fr": "Mémorise le serveur de chat auquel le visiteur est connecté et s’il a accepté le formulaire de consentement du chat.",
+            "es": "Recuerda a qué servidor de chat está conectado el visitante y si ha aceptado el formulario de consentimiento del chat."
+          }
+        },
+        {
+          "type": "session_storage",
+          "name": "previousNav",
+          "host": "",
+          "duration": {
+            "value": 0,
+            "unit": "session"
+          },
+          "purpose": {
+            "de": "Merkt sich die zuletzt gemeldete Seite, damit ein Seitenaufruf nicht doppelt gezählt wird.",
+            "en": "Remembers the last reported page so that a page view is not counted twice.",
+            "nl": "Onthoudt de laatst gemelde pagina, zodat een paginaweergave niet dubbel wordt geteld.",
+            "it": "Memorizza l'ultima pagina segnalata affinché una visualizzazione di pagina non venga contata due volte.",
+            "fr": "Mémorise la dernière page signalée afin qu’une page vue ne soit pas comptée deux fois.",
+            "es": "Recuerda la última página notificada para que una visita a la página no se cuente dos veces."
+          }
+        },
+        {
+          "type": "session_storage",
+          "name": "tawk_sv",
+          "host": "",
+          "duration": {
+            "value": 0,
+            "unit": "session"
+          },
+          "purpose": {
+            "de": "Speichert die Version der Widget-Einstellungen, damit sie nur bei Änderungen neu geladen werden.",
+            "en": "Stores the version of the widget settings so that they are reloaded only when they change.",
+            "nl": "Slaat de versie van de widgetinstellingen op, zodat deze alleen bij wijzigingen opnieuw worden geladen.",
+            "it": "Memorizza la versione delle impostazioni del widget affinché vengano ricaricate solo in caso di modifiche.",
+            "fr": "Enregistre la version des paramètres du widget afin qu’ils ne soient rechargés qu’en cas de modification.",
+            "es": "Almacena la versión de la configuración del widget para que solo se vuelva a cargar cuando cambie."
+          }
+        },
+        {
+          "type": "session_storage",
+          "name": "tawk_has_register_visitor",
+          "host": "",
+          "duration": {
+            "value": 0,
+            "unit": "session"
+          },
+          "purpose": {
+            "de": "Wird nur verwendet, wenn die Website Besucherdaten über die JavaScript-API an das Widget übergibt.",
+            "en": "Used only when the website passes visitor details to the widget through the JavaScript API.",
+            "nl": "Wordt alleen gebruikt als de website bezoekersgegevens via de JavaScript-API aan de widget doorgeeft.",
+            "it": "Utilizzato solo se il sito web trasmette i dati del visitatore al widget tramite l'API JavaScript.",
+            "fr": "Utilisé uniquement lorsque le site transmet des données du visiteur au widget via l’API JavaScript.",
+            "es": "Solo se utiliza cuando el sitio web transmite datos del visitante al widget mediante la API de JavaScript."
+          }
+        },
+        {
+          "type": "local_storage",
+          "name": "$navigator.locks-*",
+          "host": "",
+          "duration": {
+            "value": 0,
+            "unit": "persistent"
+          },
+          "purpose": {
+            "de": "Stimmt das Widget zwischen geöffneten Tabs ab; nur in älteren Browsern ohne eingebaute Funktion dafür.",
+            "en": "Coordinates the widget across open tabs; used only in older browsers without built-in support.",
+            "nl": "Stemt de widget af tussen geopende tabbladen; alleen in oudere browsers zonder ingebouwde functie hiervoor.",
+            "it": "Coordina il widget tra le schede aperte; solo nei browser meno recenti privi di questa funzione integrata.",
+            "fr": "Coordonne le widget entre les onglets ouverts ; uniquement dans les anciens navigateurs dépourvus de cette fonction intégrée.",
+            "es": "Coordina el widget entre pestañas abiertas; solo en navegadores antiguos sin esta función integrada."
+          }
         }
       ],
       "sources": [
         "https://help.tawk.to/article/what-are-tawkto-cookies-and-what-do-they-do",
         "https://www.tawk.to/privacy-policy/"
       ],
-      "verified": "2026-09-21"
+      "verified": "2026-11-29"
     },
     {
       "key": "paypal",
@@ -485,6 +580,7 @@
       "group": "functional",
       "provider": "PayPal (Europe) S.à r.l. et Cie, S.C.A., 22-24 Boulevard Royal, L-2449 Luxembourg",
       "privacy_url": "https://www.paypal.com/de/legalhub/paypal/privacy-full",
+      "third_country": "USA",
       "description": {
         "de": "Bezahlfunktion über das JavaScript-SDK von PayPal. Beim Laden wird die IP-Adresse an PayPal übertragen, und es können Cookies gesetzt werden.",
         "en": "Payment function via the PayPal JavaScript SDK. Loading the SDK transfers the IP address to PayPal and cookies may be set.",

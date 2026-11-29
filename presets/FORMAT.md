@@ -1,5 +1,11 @@
 # Preset format
 
+> Presets are shared by KLXM Studio, consent_kit for REDAXO 6 and this AddOn (REDAXO 5). **Submit new or changed
+> services to [KLXM/consent_kit_base](https://github.com/KLXM/consent_kit_base)** – see its
+> [CONTRIBUTING.md](https://github.com/KLXM/consent_kit_base/blob/main/CONTRIBUTING.md). The files in `presets/` are
+> taken over from there with `php tools/presets-update.php` (source and commit in `presets/VERSION`); changes made
+> only here are overwritten by the next update.
+
 Every `presets/*.json` file holds a list of service presets. All files are merged by `PresetRepository`.
 
 ```json
@@ -11,6 +17,7 @@ Every `presets/*.json` file holds a list of service presets. All files are merge
       "group": "statistics",
       "provider": "Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland",
       "privacy_url": "https://policies.google.com/privacy",
+      "third_country": "USA",
       "description": {
         "de": "Ein bis zwei neutrale Sätze: was der Dienst tut und wozu Daten verarbeitet werden.",
         "en": "One or two neutral sentences."
@@ -58,6 +65,7 @@ Every `presets/*.json` file holds a list of service presets. All files are merge
 - `gcm_signals`: Google Consent Mode v2 consent types this service needs (`ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage`, `functionality_storage`, `personalization_storage`, `security_storage`). Only for Google tags.
 - `embed_hosts`: host names (no scheme, no path) whose iframes belong to this service, e.g. `youtube.com`, `youtube-nocookie.com`. Subdomains match automatically.
 - `embed_only` (optional): `true`, if the service loads only through two-click placeholders (see “Notice only when needed”). Without the key it is derived: group `media`, non-empty `embed_hosts`, no `gcm_signals`, no `events`, empty `js_default`. Exports write the key explicitly.
+- `third_country` (optional): countries outside the EU/EEA where the provider processes data, see **third_country** below.
 - `items[].type`: `cookie`, `local_storage`, `session_storage`, `indexed_db`.
 - `items[].name`: exact name; `*` allowed as wildcard (`_ga_*`).
 - `items[].host`: domain that sets the entry if it is a third-party host (e.g. `.youtube.com`), empty string for first-party.
@@ -88,6 +96,27 @@ delivered at all.
 Two placeholders are always available and need no `params` entry: `{{lang}}`
 (two-letter language code) and `{{domain}}` (current host). Inside `events`,
 `{{label}}` is the per-event identifier entered by the site owner.
+
+## third_country
+
+Countries outside the EU/EEA where the provider processes data (e.g. `USA`, `USA, China u. a.`) – shown in the details
+of the service and summarised on the first layer of the notice (DSK OH Digitale Dienste Rn. 53, 119). The bundled
+values are hints taken from the providers' privacy policies at the date in `verified`; **check them against the current
+privacy policy and your contract with the provider** (adequacy decision such as the EU-US Data Privacy Framework,
+standard contractual clauses). Empty = processing within the EU/EEA or not known. Creating a service from a preset
+copies the value into the field “Processing outside the EU/EEA”.
+
+## Updating from the core
+
+```sh
+php tools/presets-update.php --from=../consent_kit_base   # local working copy
+php tools/presets-update.php --ref=main                    # or --tag=v2.0.0, from GitHub
+```
+
+The script validates all presets before writing (keys, groups, items, durations, Consent Mode signals, duplicate
+keys) and writes nothing if one is invalid. Files starting with `_` (e.g. `_csp.json`, KLXM Studio only) are skipped.
+Fields and languages that exist only here, and presets or files the core does not have, are kept. Services that were
+already created from a preset are not changed – only new services and “Reset to preset” use the new values.
 
 ## Export and import
 
