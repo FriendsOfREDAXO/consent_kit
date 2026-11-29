@@ -148,8 +148,9 @@ const core = {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body),
         }).then((response) => {
-            if (!response.ok) throw new Error(String(response.status));
-            return response;
+            // Nur nachreichen, was am Netz oder am Server scheiterte – eine abgelehnte Anfrage (4xx) bliebe abgelehnt.
+            if (response.status >= 500) throw new Error(String(response.status));
+            return response.ok ? response : null;
         }).catch(() => {
             try {
                 const queue = JSON.parse(localStorage.getItem(PENDING) || '[]');
@@ -1106,7 +1107,7 @@ class ConsentEmbedElement extends HTMLElement {
             if (action === 'once') {
                 this.load(true);
                 // Nur Nachweis im Protokoll: keine Entscheidung, kein Cookie (Aktion embed_once)
-                if (!cfg.preview) core.send({ id: '', action: 'embed_once', accepted: [key], gpc: core.gpc, lang: cfg.lang });
+                if (!cfg.preview && service && !service.required) core.send({ id: '', action: 'embed_once', accepted: [key], gpc: core.gpc, lang: cfg.lang });
             }
             if (action === 'always') core.decide([...new Set([...core.accepted(), key])], 'embed');
             if (action === 'settings') api.open();
