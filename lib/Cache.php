@@ -93,6 +93,7 @@ final class Cache
                 'name' => $service['name'],
                 'provider' => $service['provider'],
                 'privacyUrl' => $service['privacy_url'],
+                'thirdCountry' => $service['third_country'],
                 'description' => I18n::pick($service['description'], $clangCode),
                 'head' => $code['html_head'],
                 'body' => $code['html_body'],
@@ -135,8 +136,9 @@ final class Cache
         }
 
         $gcmMode = (string) $addon->getConfig('gcm', 'auto');
+        $texts = Texts::all($clangCode);
         $config = [
-            'rev' => self::revision($domain['id'], $groups),
+            'rev' => 0,
             'epoch' => self::epoch(),
             'cookie' => Consent::COOKIE,
             'days' => $days,
@@ -148,6 +150,9 @@ final class Cache
             'triggerPosition' => (string) $addon->getConfig('trigger_position', 'bottom-left'),
             'triggerStyle' => 'cookie' === $addon->getConfig('trigger_style', 'circle') ? 'cookie' : 'circle',
             'gpc' => (string) $addon->getConfig('gpc', 'reject'),
+            // Einwilligungs-ID im Cookie (verknuepft die Protokolleintraege eines Besuchers). Ohne sie bekommt jeder
+            // Eintrag eine eigene ID und der Cookie traegt keine (DSK OH Digitale Dienste Rn. 84).
+            'withId' => (bool) $addon->getConfig('consent_id', false),
             'reload' => (bool) $addon->getConfig('reload_on_revoke', true),
             'dismiss' => (bool) $addon->getConfig('dismissible', true),
             // Wann der Hinweis von selbst erscheint: always | on_demand | never.
@@ -171,9 +176,21 @@ final class Cache
             'embedOnly' => (bool) $addon->getConfig('only_needed', true) && $optional > 0 && [] === $blockers,
             'embedOnlyBlockers' => $blockers,
             'jsDefault' => $jsDefault,
-            'texts' => Texts::all($clangCode),
+            // Erste Ebene: Zwecke, Zahl der Anbieter, Drittlaender (DSK OH Digitale Dienste Rn. 53, 119)
+            'summary' => (bool) $addon->getConfig('summary', true) ? self::summary($groups, $texts) : '',
+            'texts' => $texts,
             'groups' => $groups,
         ];
+        /*
+         * Nachweis (DSK OH Digitale Dienste Rn. 85): Zum Stand gehoeren auch die angezeigten Texte und die Darstellung.
+         * Aendert sich eines davon, entsteht eine neue Revision; die alte bleibt mit ihrem Schnappschuss erhalten.
+         */
+        $shown = [
+            'texts' => $texts,
+            'summary' => $config['summary'],
+            'layout' => array_intersect_key($config, array_flip(['layout', 'position', 'theme', 'openMode', 'embedOnly', 'bannerGroups', 'dismiss', 'trigger', 'gpc', 'withId'])),
+        ];
+        $config['rev'] = self::revision($domain['id'], $clangCode, $groups, $shown);
         // Projekte koennen die fertige Konfiguration anpassen, bevor sie gecacht wird.
         $config = rex_extension::registerPoint(new rex_extension_point('CONSENT_KIT_CONFIG', $config, ['domain' => $domain, 'clang' => $clangCode]));
         return $config;
@@ -276,13 +293,58 @@ final class Cache
     }
 
     /**
-     * Eine neue Revision entsteht nur, wenn sich die einwilligungsrelevanten
-     * Angaben aendern (siehe serviceHash()) oder der Admin die erneute Abfrage
-     * ausloest (epoch()). Texte zaehlen nicht.
+     * Erste Ebene in einem Satz: Zwecke (Namen der optionalen Gruppen), Zahl der Anbieter und – falls vorhanden –
+     * die Drittlaender. Leer, wenn kein optionaler Dienst aktiv ist.
      *
      * @param list<array<string, mixed>> $groups
+     * @param array<string, string> $texts
      */
-    private static function revision(int $domainId, array $groups): int
+    public static function summary(array $groups, array $texts): string
+    {
+        $purposes = [];
+        $providers = [];
+        $countries = [];
+        foreach ($groups as $group) {
+            if ($group['required'] || [] === $group['services']) {
+                continue;
+            }
+            $purposes[] = $group['name'];
+            foreach ($group['services'] as $service) {
+                $providers[mb_strtolower(trim((string) ($service['provider'] ?: $service['name'])))] = true;
+                foreach (preg_split('~\s*[,;]\s*~', trim((string) ($service['thirdCountry'] ?? ''))) ?: [] as $country) {
+                    if ('' !== $country) {
+                        $countries[$country] = true;
+                    }
+                }
+            }
+        }
+        if ([] === $purposes) {
+            return '';
+        }
+        $count = count($providers);
+        $out = strtr($texts['summary'], [
+            '{purposes}' => implode(', ', $purposes),
+            '{providers}' => 1 === $count ? $texts['summary_providers_one'] : str_replace('{n}', (string) $count, $texts['summary_providers']),
+        ]);
+        if ([] !== $countries) {
+            $out .= ' ' . str_replace('{countries}', implode(', ', array_keys($countries)), $texts['summary_third_country']);
+        }
+        return $out;
+    }
+
+    /**
+     * Revision (Stand) je Domain: Sie aendert sich, wenn sich die einwilligungsrelevanten Angaben aendern
+     * (serviceHash()), der Admin die erneute Abfrage ausloest (epoch()) oder sich die angezeigten Texte bzw.
+     * die Darstellung aendern ($shown, je Sprache). Gibt es den Stand schon, gilt seine Revision weiter –
+     * auch dann, wenn zwischendurch eine andere Sprache oder ein anderer Stand gebaut wurde.
+     *
+     * Nur der Protokoll-Nachweis haengt an der Revision: Ob eine Entscheidung noch gilt, entscheiden epoch()
+     * und die Hashes der Dienste, nicht die Revision.
+     *
+     * @param list<array<string, mixed>> $groups
+     * @param array<string, mixed> $shown Texte, Zusammenfassung und Darstellung
+     */
+    private static function revision(int $domainId, string $clangCode, array $groups, array $shown): int
     {
         $hashes = [];
         foreach ($groups as $group) {
@@ -290,19 +352,24 @@ final class Cache
                 $hashes[$service['key']] = $service['h'];
             }
         }
-        $hash = sha1((string) json_encode([$hashes, self::epoch()]));
+        $hash = sha1((string) json_encode([$hashes, self::epoch(), $shown]));
 
         $table = rex::getTable('consent_kit_revision');
-        $latest = rex_sql::factory()->getArray('SELECT id, hash FROM ' . $table . ' WHERE domain_id = ? ORDER BY id DESC LIMIT 1', [$domainId]);
-        if ([] !== $latest && $latest[0]['hash'] === $hash) {
-            return (int) $latest[0]['id'];
+        $existing = rex_sql::factory()->getArray('SELECT id FROM ' . $table . ' WHERE domain_id = ? AND hash = ? ORDER BY id DESC LIMIT 1', [$domainId, $hash]);
+        if ([] !== $existing) {
+            return (int) $existing[0]['id'];
         }
 
-        // Snapshot (ohne Code-Felder) als Nachweis, was zur Auswahl stand.
-        $snapshot = array_map(static function (array $group): array {
-            $group['services'] = array_map(static fn (array $s) => array_diff_key($s, array_flip(['head', 'body', 'jsAccept', 'jsRevoke'])), $group['services']);
-            return $group;
-        }, $groups);
+        // Snapshot (ohne Code-Felder) als Nachweis, was zur Auswahl stand und was angezeigt wurde.
+        $snapshot = [
+            'lang' => $clangCode,
+            'epoch' => self::epoch(),
+            'groups' => array_map(static function (array $group): array {
+                $group['services'] = array_map(static fn (array $s) => array_diff_key($s, array_flip(['head', 'body', 'jsAccept', 'jsRevoke', 'jsEvents'])), $group['services']);
+                return $group;
+            }, $groups),
+            'shown' => $shown,
+        ];
         $sql = rex_sql::factory()->setTable($table);
         $sql->setValue('domain_id', $domainId);
         $sql->setValue('hash', $hash);

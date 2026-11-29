@@ -1,5 +1,5 @@
 package: consent_kit
-version: '1.6.0'
+version: '1.7.0'
 author: 'Friends Of REDAXO'
 supportpage: https://github.com/FriendsOfREDAXO/consent_kit/issues
 
@@ -58,6 +58,10 @@ default_config:
     reload_on_revoke: true
     dismissible: true
     only_needed: true
+    # 1.7.0: Zusammenfassung auf der ersten Ebene (DSK OH Rn. 53, 119); Einwilligungs-ID im Cookie nur auf Wunsch
+    # (Rn. 84) – bestehende Installationen behalten sie, siehe install.php
+    summary: true
+    consent_id: false
     block_embeds: false
     oembed: true
     revision_bump: 0

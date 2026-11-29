@@ -8,6 +8,8 @@
 // 1.6.0: Spalte embed_only („nur Einbettung mit Platzhalter“) – vorher merken, ob es sie schon gibt.
 $serviceTable = rex::getTable('consent_kit_service');
 $hadEmbedOnly = rex_sql_table::get($serviceTable)->hasColumn('embed_only');
+// 1.7.0: Spalte third_country (Verarbeitung ausserhalb der EU/des EWR)
+$hadThirdCountry = rex_sql_table::get($serviceTable)->hasColumn('third_country');
 
 include __DIR__ . '/install.php';
 
@@ -24,6 +26,26 @@ if (!$hadEmbedOnly) {
         $preset = FriendsOfRedaxo\ConsentKit\PresetRepository::get((string) $row['preset']);
         if (null !== $preset && FriendsOfRedaxo\ConsentKit\EmbedOnly::fromPreset($preset)) {
             rex_sql::factory()->setQuery('UPDATE ' . $serviceTable . ' SET embed_only = 1 WHERE id = ?', [(int) $row['id']]);
+        }
+    }
+}
+
+/*
+ * 1.7.0: Dienste aus Vorlagen uebernehmen einmalig das Drittland der Vorlage (nur, wenn die Spalte neu ist).
+ * Gelesen wird aus presets/ des neuen Ordners – PresetRepository saehe hier noch die alten Dateien.
+ */
+if (!$hadThirdCountry) {
+    $thirdCountries = [];
+    foreach (glob(__DIR__ . '/presets/*.json') ?: [] as $file) {
+        foreach ((array) (json_decode((string) rex_file::get($file), true)['services'] ?? []) as $preset) {
+            if (is_array($preset) && isset($preset['key']) && is_string($preset['third_country'] ?? null) && '' !== trim($preset['third_country'])) {
+                $thirdCountries[(string) $preset['key']] = trim($preset['third_country']);
+            }
+        }
+    }
+    foreach (rex_sql::factory()->getArray('SELECT id, preset FROM ' . $serviceTable . " WHERE preset <> '' AND third_country = ''") as $row) {
+        if (isset($thirdCountries[(string) $row['preset']])) {
+            rex_sql::factory()->setQuery('UPDATE ' . $serviceTable . ' SET third_country = ? WHERE id = ?', [$thirdCountries[(string) $row['preset']], (int) $row['id']]);
         }
     }
 }

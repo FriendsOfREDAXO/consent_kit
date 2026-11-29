@@ -203,7 +203,7 @@ consent_kit_theme_dark = Dark
 consent_kit_theme_auto = Automatic (system)
 consent_kit_theme_help = “Automatic” follows the visitor’s setting – only sensible if the website itself has a dark mode.
 consent_kit_trigger = Show floating “Privacy settings” button
-consent_kit_trigger_help = Withdrawal must be as easy as consent. Without the button, please add a link: <code>&lt;a href="#consent-kit"&gt;Privacy settings&lt;/a&gt;</code>.
+consent_kit_trigger_help = Withdrawal must be as easy as consent (Art. 7 (3) GDPR). Without the button, please add a link: <code>&lt;a href="#consent-kit"&gt;Privacy settings&lt;/a&gt;</code>. If a page has no such link and a decision has been made, the button appears there anyway.
 consent_kit_trigger_position = Button position
 consent_kit_section_consent = Consent and log
 consent_kit_consent_days = Validity of the decision (days)
@@ -572,3 +572,28 @@ consent_kit_embed_only_badge_hint = Obtains consent at the placeholder – needs
 consent_kit_check_embed_only_on = No notice on page load: only embeds with a placeholder are active (“Notice only when needed”). The placeholders ask at the content, the settings stay available via button or link.
 consent_kit_check_embed_only_off = The notice on page load would not be needed – only embeds with a placeholder are active. Turn on <a href="{0}">Settings → “Notice only when needed”</a> and only the placeholders will ask.
 consent_kit_check_embed_only_blockers = The notice appears on page load because these services do not load through placeholders only: {0}.
+
+consent_kit_third_country = Processing outside the EU/EEA
+consent_kit_third_country_help = Countries outside the EU/EEA where the provider processes data (Art. 44 ff. GDPR). Shown in the service details and in the summary of the notice. Values from presets are hints as of the preset's review date – please check them against the current privacy policy and your contract with the provider (adequacy decision, standard contractual clauses). Empty = within the EU/EEA or unknown.
+consent_kit_third_country_placeholder = e.g. USA
+consent_kit_text_summary = Summary (purposes and providers)
+consent_kit_text_summary_providers = Summary: number of providers
+consent_kit_text_summary_providers_one = Summary: one provider
+consent_kit_text_summary_third_country = Summary: third countries
+consent_kit_text_third_country = Details: processing outside the EU/EEA
+consent_kit_text_consent_info_noid = Date without consent ID
+consent_kit_text_withdraw_note = Note on withdrawal
+consent_kit_summary = Summary in the notice
+consent_kit_summary_help = Below the introduction, one sentence naming the purposes (groups), the number of providers and – if entered – the third countries. The first layer should state these specifically (German DSK guidance on digital services, para. 53 and 119). The wording is under “Texts”. Default: on.
+consent_kit_consent_id = Consent ID in the cookie
+consent_kit_consent_id_help = The cookie carries a random ID that links all log entries of one visitor; it is shown in the settings and can be searched in the log. Without it, every entry gets its own ID and the cookie holds no lasting identifier – the DSK advises against storing a long-lived identifier for the proof (guidance on digital services, para. 84). Default for new installations: off; existing installations keep their previous behaviour (on).
+consent_kit_action_embed_once = Loaded once (placeholder)
+consent_kit_necessary_issue_preset = preset of the group “{0}”
+consent_kit_necessary_issue_gcm = Google Consent Mode
+consent_kit_necessary_issue_hosts = loads from {0}
+consent_kit_necessary_warning = Services in “Necessary” load without consent – allowed only if they are strictly necessary (Section 25 (2) TDDDG). Noticed: {0}. Please check and otherwise move the service to another group.
+consent_kit_necessary_badge = Check: loads without consent
+consent_kit_check_necessary = “Necessary” loads without consent – please check whether strictly necessary (Section 25 (2) TDDDG): {0}
+consent_kit_revision_summary = Summary in the notice
+consent_kit_revision_layout = Presentation
+consent_kit_revision_texts = Texts shown
