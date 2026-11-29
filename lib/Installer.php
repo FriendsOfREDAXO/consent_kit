@@ -117,8 +117,8 @@ final class Installer
             ->setValue('duration_value', 1)
             ->setValue('duration_unit', 'years')
             ->setValue('purpose', I18n::encode([
-                'de' => 'Enthält die Einwilligungs-ID, den Stand der Konfiguration und die gewählten Dienste.',
-                'en' => 'Contains the consent ID, the configuration revision and the selected services.',
+                'de' => 'Enthält den Stand der Konfiguration, die gewählten Dienste und – falls eingeschaltet – die Einwilligungs-ID.',
+                'en' => 'Contains the configuration revision, the selected services and – if enabled – the consent ID.',
             ]))
             ->insert();
         self::seedDismissItem((int) $service->getLastId());

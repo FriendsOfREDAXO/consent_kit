@@ -7,6 +7,7 @@ use FriendsOfRedaxo\ConsentKit\EmbedOnly;
 use FriendsOfRedaxo\ConsentKit\Events;
 use FriendsOfRedaxo\ConsentKit\I18n;
 use FriendsOfRedaxo\ConsentKit\Installer;
+use FriendsOfRedaxo\ConsentKit\NecessaryCheck;
 use FriendsOfRedaxo\ConsentKit\PresetIo;
 use FriendsOfRedaxo\ConsentKit\PresetRepository;
 use FriendsOfRedaxo\ConsentKit\Repository;
@@ -346,6 +347,14 @@ final class ServiceController
         if ($service['embed_only'] && [] === EmbedOnly::issues($service, $groupKeys[$service['group_id']] ?? '')) {
             $badges .= ' <span class="label label-default" title="' . rex_i18n::msg('consent_kit_embed_only_badge_hint') . '">' . rex_i18n::msg('consent_kit_embed_only_badge') . '</span>';
         }
+        static $requiredGroups = null;
+        $requiredGroups ??= array_column(array_filter(Repository::groups(), static fn (array $g) => $g['required']), 'id');
+        if (in_array($service['group_id'], $requiredGroups, true)) {
+            $issue = NecessaryCheck::issue($service);
+            if ('' !== $issue) {
+                $badges .= ' <span class="label label-warning" title="' . rex_escape($issue) . '">' . rex_i18n::msg('consent_kit_necessary_badge') . '</span>';
+            }
+        }
 
         $cells = '';
         foreach ($domains as $domainId => $host) {
@@ -417,11 +426,15 @@ final class ServiceController
         $optional = 0;
         $incomplete = [];
         $blockers = [];
+        $necessary = [];
         $groupKeys = array_column(Repository::groups(), 'key', 'id');
         $requiredGroups = array_column(array_filter(Repository::groups(), static fn (array $g) => $g['required']), 'id');
         foreach ($services as $service) {
             if (!$service['status']) {
                 continue;
+            }
+            if (in_array($service['group_id'], $requiredGroups, true) && '' !== ($issue = NecessaryCheck::issue($service))) {
+                $necessary[] = $service['name'] . ' (' . $issue . ')';
             }
             if (!Cache::isComplete($service)) {
                 $incomplete[] = $service['name'];
@@ -448,6 +461,9 @@ final class ServiceController
         }
         if ([] !== $incomplete) {
             $checks[] = ['warn', rex_i18n::msg('consent_kit_check_incomplete', implode(', ', $incomplete))];
+        }
+        if ([] !== $necessary) {
+            $checks[] = ['warn', rex_escape(rex_i18n::msg('consent_kit_check_necessary', implode('; ', $necessary)))];
         }
 
         $items = '';
@@ -547,13 +563,13 @@ final class ServiceController
         }
         $posted = rex_request::post('service', 'array', []);
         $service ??= [
-            'id' => 0, 'key' => '', 'group_id' => 0, 'status' => true, 'name' => '', 'provider' => '', 'privacy_url' => '',
+            'id' => 0, 'key' => '', 'group_id' => 0, 'status' => true, 'name' => '', 'provider' => '', 'privacy_url' => '', 'third_country' => '',
             'description' => [], 'params' => [], 'html_head' => '', 'html_body' => '', 'js_default' => '', 'js_accept' => '', 'js_revoke' => '',
             'gcm_signals' => [], 'embed_hosts' => [], 'embed_only' => false, 'domain_ids' => [], 'preset' => '', 'items' => [], 'variants' => [], 'events' => [],
         ];
         // Nach einem Validierungsfehler die Eingaben behalten.
         if ([] !== $posted) {
-            foreach (['key', 'name', 'provider', 'privacy_url', 'html_head', 'html_body', 'js_default', 'js_accept', 'js_revoke'] as $field) {
+            foreach (['key', 'name', 'provider', 'privacy_url', 'third_country', 'html_head', 'html_body', 'js_default', 'js_accept', 'js_revoke'] as $field) {
                 $service[$field] = (string) ($posted[$field] ?? '');
             }
             $service['group_id'] = (int) ($posted['group_id'] ?? 0);
@@ -629,7 +645,8 @@ final class ServiceController
             . '</div></div>'
             . Form::i18n('service[description]', rex_i18n::msg('consent_kit_description'), $service['description'], true, rex_i18n::msg('consent_kit_description_help'))
             . Form::textarea('service[provider]', rex_i18n::msg('consent_kit_provider'), $service['provider'], rex_i18n::msg('consent_kit_provider_help'), ['rows' => 2])
-            . Form::text('service[privacy_url]', rex_i18n::msg('consent_kit_privacy_url'), $service['privacy_url'], '', ['type' => 'url', 'placeholder' => 'https://']);
+            . Form::text('service[privacy_url]', rex_i18n::msg('consent_kit_privacy_url'), $service['privacy_url'], '', ['type' => 'url', 'placeholder' => 'https://'])
+            . Form::text('service[third_country]', rex_i18n::msg('consent_kit_third_country'), $service['third_country'], rex_i18n::msg('consent_kit_third_country_help'), ['maxlength' => '191', 'placeholder' => rex_i18n::msg('consent_kit_third_country_placeholder')]);
 
         $domains = array_filter(Repository::domains(), static fn (array $d) => '*' !== $d['host']);
         $general .= '<fieldset class="ck-i18n ck-domain-select"><legend>' . rex_i18n::msg('consent_kit_domains_restrict') . '</legend>';
@@ -712,6 +729,13 @@ final class ServiceController
         $issues = array_diff_key(EmbedOnly::issues($service, $groupKey), ['flag' => true]);
         if ($service['embed_only'] && [] !== $issues) {
             $advanced .= '<p class="ck-note ck-note-warn">' . rex_escape(rex_i18n::msg('consent_kit_embed_only_issues', implode('; ', $issues))) . '</p>';
+        }
+
+        // „Notwendig“ laedt ohne Einwilligung – verdaechtige Dienste dort oben im Formular nennen.
+        $required = null !== ($group = Repository::group($service['group_id'])) && $group['required'];
+        $necessaryIssue = $required ? NecessaryCheck::issue($service) : '';
+        if ('' !== $necessaryIssue) {
+            $general = '<p class="ck-note ck-note-warn">' . rex_escape(rex_i18n::msg('consent_kit_necessary_warning', $necessaryIssue)) . '</p>' . $general;
         }
 
         $tabs = [

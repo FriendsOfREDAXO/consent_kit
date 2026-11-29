@@ -2,6 +2,17 @@
 
 use FriendsOfRedaxo\ConsentKit\Installer;
 
+/*
+ * 1.7.0: Einwilligungs-ID im Cookie (Einstellung consent_id). Neue Installationen starten ohne – package.yml setzt
+ * false (DSK OH Digitale Dienste Rn. 84). Bestehende Installationen behalten das bisherige Verhalten (ID im Cookie):
+ * Gibt es das Protokoll schon, die Einstellung aber noch nicht, stammt die Installation aus einer aelteren Fassung.
+ * Steht hier vor rex_sql_table::ensure(), sonst gaebe es die Tabelle immer.
+ */
+$consentKit = rex_addon::get('consent_kit');
+if (!$consentKit->hasConfig('consent_id') && rex_sql_table::get(rex::getTable('consent_kit_log'))->exists()) {
+    $consentKit->setConfig('consent_id', true);
+}
+
 rex_sql_table::get(rex::getTable('consent_kit_group'))
     ->ensurePrimaryIdColumn()
     ->ensureColumn(new rex_sql_column('key', 'varchar(64)'))
@@ -21,6 +32,8 @@ rex_sql_table::get(rex::getTable('consent_kit_service'))
     ->ensureColumn(new rex_sql_column('name', 'varchar(191)'))
     ->ensureColumn(new rex_sql_column('provider', 'text'))
     ->ensureColumn(new rex_sql_column('privacy_url', 'varchar(500)', false, ''))
+    // 1.7.0: Laender ausserhalb der EU/des EWR, in denen der Anbieter Daten verarbeitet (Art. 44 ff. DSGVO)
+    ->ensureColumn(new rex_sql_column('third_country', 'varchar(191)', false, ''))
     ->ensureColumn(new rex_sql_column('description', 'text'))
     ->ensureColumn(new rex_sql_column('params', 'text'))
     ->ensureColumn(new rex_sql_column('html_head', 'mediumtext'))

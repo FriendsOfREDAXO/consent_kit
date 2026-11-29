@@ -7,7 +7,7 @@ use FriendsOfRedaxo\ConsentKit\Repository;
 $addon = rex_addon::get('consent_kit');
 $csrf = rex_csrf_token::factory('consent_kit');
 $message = '';
-$checkboxes = ['auto_inject', 'only_needed', 'trigger', 'dismissible', 'banner_groups', 'reload_on_revoke', 'oembed', 'block_embeds', 'gcm_ads_data_redaction', 'gcm_url_passthrough'];
+$checkboxes = ['auto_inject', 'only_needed', 'summary', 'consent_id', 'trigger', 'dismissible', 'banner_groups', 'reload_on_revoke', 'oembed', 'block_embeds', 'gcm_ads_data_redaction', 'gcm_url_passthrough'];
 Repository::syncYrewriteDomains();
 
 if ('post' === rex_request::requestMethod()) {
@@ -109,6 +109,7 @@ $display = Form::checkbox('settings[auto_inject]', rex_i18n::msg('consent_kit_au
         'never' => [rex_i18n::msg('consent_kit_open_mode_never'), rex_i18n::msg('consent_kit_open_mode_never_text')],
     ])
     . Form::checkbox('settings[only_needed]', rex_i18n::msg('consent_kit_only_needed'), (bool) $get('only_needed', true), rex_i18n::rawMsg('consent_kit_only_needed_help'))
+    . Form::checkbox('settings[summary]', rex_i18n::msg('consent_kit_summary'), (bool) $get('summary', true), rex_i18n::msg('consent_kit_summary_help'))
     . Form::checkbox('settings[dismissible]', rex_i18n::msg('consent_kit_dismissible'), (bool) $get('dismissible', true), rex_i18n::msg('consent_kit_dismissible_help'))
     . Form::checkbox('settings[trigger]', rex_i18n::msg('consent_kit_trigger'), (bool) $get('trigger', true), rex_i18n::rawMsg('consent_kit_trigger_help'))
     . '<div data-ck-show-if="settings[trigger]" data-ck-show-values="1">'
@@ -118,6 +119,7 @@ $display = Form::checkbox('settings[auto_inject]', rex_i18n::msg('consent_kit_au
 
 // Einwilligung
 $consent = Form::text('settings[consent_days]', rex_i18n::msg('consent_kit_consent_days'), (string) $get('consent_days', 365), rex_i18n::msg('consent_kit_consent_days_help'), ['type' => 'number', 'min' => '1', 'max' => '395'])
+    . Form::checkbox('settings[consent_id]', rex_i18n::msg('consent_kit_consent_id'), (bool) $get('consent_id', false), rex_i18n::msg('consent_kit_consent_id_help'))
     . Form::checkbox('settings[reload_on_revoke]', rex_i18n::msg('consent_kit_reload'), (bool) $get('reload_on_revoke', true), rex_i18n::msg('consent_kit_reload_help'))
     . Form::checkbox('settings[oembed]', rex_i18n::msg('consent_kit_oembed'), (bool) $get('oembed', true), rex_i18n::rawMsg('consent_kit_oembed_help'))
     . Form::checkbox('settings[block_embeds]', rex_i18n::msg('consent_kit_block_embeds'), (bool) $get('block_embeds', false), rex_i18n::rawMsg('consent_kit_block_embeds_help'))

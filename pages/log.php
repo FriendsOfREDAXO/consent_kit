@@ -40,7 +40,14 @@ if ($revisionId > 0) {
     $body = rex_view::error(rex_i18n::msg('consent_kit_not_found'));
     if ([] !== $rows) {
         $body = '';
-        foreach ((array) json_decode((string) $rows[0]['snapshot'], true) as $group) {
+        // Bis 1.6 war der Schnappschuss nur die Liste der Gruppen; seit 1.7 {lang, epoch, groups, shown}.
+        $snapshot = (array) json_decode((string) $rows[0]['snapshot'], true);
+        $shown = isset($snapshot['groups']) ? (array) ($snapshot['shown'] ?? []) : [];
+        $shownLang = (string) ($snapshot['lang'] ?? '');
+        if (isset($snapshot['groups'])) {
+            $snapshot = (array) $snapshot['groups'];
+        }
+        foreach ($snapshot as $group) {
             $body .= '<h3>' . rex_escape((string) $group['name']) . ($group['required'] ? ' <span class="label label-default">' . rex_i18n::msg('consent_kit_required') . '</span>' : '') . '</h3><ul>';
             foreach ((array) $group['services'] as $service) {
                 $items = array_map(static fn (array $i) => $i['name'] . ' (' . $i['duration'] . ')', (array) $service['items']);
@@ -49,6 +56,22 @@ if ($revisionId > 0) {
                     . ([] !== $items ? '<br><span class="text-muted">' . rex_escape(implode(', ', $items)) . '</span>' : '') . '</li>';
             }
             $body .= '</ul>';
+        }
+        // Angezeigte Texte und Darstellung (Nachweis nach DSK OH Digitale Dienste Rn. 85)
+        if ([] !== $shown) {
+            $dl = static function (array $values): string {
+                $out = '<dl class="dl-horizontal">';
+                foreach ($values as $key => $value) {
+                    $value = is_bool($value) ? ($value ? '✓' : '–') : (string) (is_scalar($value) ? $value : json_encode($value, JSON_UNESCAPED_UNICODE));
+                    $out .= '<dt><code>' . rex_escape((string) $key) . '</code></dt><dd>' . rex_escape($value) . '</dd>';
+                }
+                return $out . '</dl>';
+            };
+            if ('' !== (string) ($shown['summary'] ?? '')) {
+                $body .= '<h3>' . rex_i18n::msg('consent_kit_revision_summary') . '</h3><p>' . rex_escape((string) $shown['summary']) . '</p>';
+            }
+            $body .= '<h3>' . rex_i18n::msg('consent_kit_revision_layout') . '</h3>' . $dl((array) ($shown['layout'] ?? []));
+            $body .= '<details><summary>' . rex_i18n::msg('consent_kit_revision_texts') . ('' !== $shownLang ? ' (' . rex_escape($shownLang) . ')' : '') . '</summary>' . $dl((array) ($shown['texts'] ?? [])) . '</details>';
         }
     }
     $fragment = new rex_fragment();

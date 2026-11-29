@@ -118,6 +118,7 @@ final class PresetRepository
             'name' => (string) $preset['name'],
             'provider' => (string) ($preset['provider'] ?? ''),
             'privacy_url' => (string) ($preset['privacy_url'] ?? ''),
+            'third_country' => is_string($preset['third_country'] ?? null) ? trim($preset['third_country']) : '',
             'description' => (array) ($preset['description'] ?? []),
             'params' => [],
             'gcm_signals' => (array) ($preset['gcm_signals'] ?? []),

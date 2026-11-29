@@ -8,7 +8,8 @@ use rex_sql;
 
 final class Log
 {
-    public const ACTIONS = ['accept_all', 'reject_all', 'custom', 'gpc', 'embed', 'withdraw'];
+    /** embed_once: „Inhalt einmal laden“ am Platzhalter – nur Nachweis, keine Entscheidung (zaehlt nicht in stats()). */
+    public const ACTIONS = ['accept_all', 'reject_all', 'custom', 'gpc', 'embed', 'withdraw', 'embed_once'];
 
     /** Loescht Eintraege, die aelter als die Aufbewahrungsfrist sind. */
     public static function purge(?int $days = null): int
@@ -26,7 +27,8 @@ final class Log
     }
 
     /**
-     * Kennzahlen der letzten $days Tage. Pro Einwilligungs-ID zaehlt nur die letzte Entscheidung.
+     * Kennzahlen der letzten $days Tage. Pro Einwilligungs-ID zaehlt nur die letzte Entscheidung
+     * (ohne Einwilligungs-ID im Cookie ist jede Entscheidung eine eigene ID); „einmal laden“ zaehlt nicht.
      *
      * @return array{total: int, actions: array<string, int>, services: array<string, int>, gpc: int}
      */
@@ -35,8 +37,8 @@ final class Log
         $table = rex::getTable('consent_kit_log');
         $rows = rex_sql::factory()->getArray(
             'SELECT l.action, l.accepted, l.gpc FROM ' . $table . ' l
-             INNER JOIN (SELECT MAX(id) AS id FROM ' . $table . ' WHERE createdate >= ? GROUP BY consent_id) latest ON latest.id = l.id',
-            [date('Y-m-d H:i:s', time() - $days * 86400)],
+             INNER JOIN (SELECT MAX(id) AS id FROM ' . $table . ' WHERE createdate >= ? AND action <> ? GROUP BY consent_id) latest ON latest.id = l.id',
+            [date('Y-m-d H:i:s', time() - $days * 86400), 'embed_once'],
         );
         $stats = ['total' => count($rows), 'actions' => array_fill_keys(self::ACTIONS, 0), 'services' => [], 'gpc' => 0];
         foreach ($rows as $row) {

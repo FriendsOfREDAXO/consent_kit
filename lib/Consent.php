@@ -67,7 +67,8 @@ final class Consent
     }
 
     /**
-     * Inhalt des Consent-Cookies oder null, wenn keiner (gueltig) gesetzt ist.
+     * Inhalt des Consent-Cookies oder null, wenn keiner (gueltig) gesetzt ist. `id` ist leer, wenn die
+     * Einwilligungs-ID nicht im Cookie stehen soll (Einstellung `consent_id`).
      *
      * @return array{id: string, e: int, rev: int, ts: int, a: array<string, string>, r: array<string, string>}|null
      */
@@ -85,7 +86,8 @@ final class Consent
      */
     public static function parseState(mixed $data): ?array
     {
-        if (!is_array($data) || !isset($data['id']) || !is_string($data['id']) || 1 !== preg_match('~^[0-9a-f-]{36}$~', $data['id'])) {
+        // Ohne Einstellung „Einwilligungs-ID im Cookie“ ist die ID leer (DSK OH Digitale Dienste Rn. 84).
+        if (!is_array($data) || !isset($data['id']) || !is_string($data['id']) || ('' !== $data['id'] && 1 !== preg_match('~^[0-9a-f-]{36}$~', $data['id']))) {
             return null;
         }
         $lists = [];
@@ -159,6 +161,9 @@ final class Consent
                         $out .= ' – <a href="' . $e($item['privacyUrl']) . '" rel="noopener noreferrer">' . $e($texts['privacy_policy']) . '</a>';
                     }
                     $out .= '</p>';
+                }
+                if ('' !== ($item['thirdCountry'] ?? '')) {
+                    $out .= '<p><strong>' . $e($texts['third_country']) . ':</strong> ' . $e($item['thirdCountry']) . '</p>';
                 }
                 if ([] === $item['items']) {
                     continue;
