@@ -77,6 +77,8 @@ echo Consent::embed(
 
 Mit `'poster' => '/media/standbild.jpg'` zeigt der Platzhalter ein Vorschaubild (abgedunkelt, Text und Schaltflächen bleiben lesbar). Erlaubt sind eigene Adressen und `https://`. Das Bild sollte von der eigenen Website kommen – ein Vorschaubild vom Anbieter (z. B. `i.ytimg.com`) würde schon vor der Einwilligung Daten übertragen.
 
+**Angaben im Platzhalter (ab 1.10.0):** Unter den Schaltflächen stehen Anbieter, Drittland, die Datenschutzerklärung des Dienstes und die eigene Datenschutzerklärung – aus den Angaben des Dienstes. Gestaltbar über `consent-embed::part(facts)`.
+
 **YouTube und Vimeo automatisch (ab 1.9.0):** Ohne `poster` zeigen YouTube- und Vimeo-Platzhalter das Standbild des Videos – auch bei Editor-Einbettungen (oEmbed) und automatisch verpackten iframes. Der Server lädt es einmal und liefert es selbst aus (`assets/addons/consent_kit/thumbs/`), der Browser fragt nicht beim Anbieter an. Die API `consent_kit_thumbnail` nimmt nur signierte Anfragen an. Abschalten: Einstellungen → *Vorschaubild für YouTube und Vimeo*.
 
 Das Original-Markup liegt inert in einem `<template>` und gelangt erst nach Einwilligung in die Seite. Der Platzhalter bietet drei gleich gestaltete Schaltflächen: „Inhalt einmal laden“ (ohne Speicherung), „… immer erlauben“ (speichert die Einwilligung für den Dienst) und „Datenschutz-Einstellungen öffnen“.
