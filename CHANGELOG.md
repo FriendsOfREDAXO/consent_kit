@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.0 – 2026-12-02
+
+- **Eigener Scrollbalken:** Hinweis und Einstellungen zeigen einen schmalen Scrollbalken in eigener Farbe, sobald gescrollt werden kann – auch unter macOS, wo Balken sonst erst beim Scrollen erscheinen. Design: *Scrollbalken* (Farbe hell/dunkel, folgt anfangs dem Rahmen) und *Breite Scrollbalken* (`--ck-scrollbar`, `--ck-dark-scrollbar`, `--ck-scrollbar-size`). Firefox: `scrollbar-color`, schmal.
+- **Box nutzt auf breiten Fenstern die volle Höhe:** Die Halbhöhen-Grenze (WCAG 2.4.11) gilt nur noch auf schmalen Fenstern (unter 60em), wo die Box fast die ganze Breite einnimmt. Auf breiten Fenstern belegt sie nur eine Ecke; ein verdeckter Fokus wird wie bisher weggescrollt oder der Hinweis klappt zusammen. Vorher blieb in niedrigen Fenstern kaum Platz für den Text.
+
 ## 1.13.1 – 2026-12-02
 
 - **Fußzeile besser lesbar:** Datenschutzerklärung, Impressum und „Einwilligung widerrufen“ in normaler Schriftgröße und Akzentfarbe (vorher klein und grau), mit mehr Abstand. Größe einstellbar unter Design → Typografie (*Schriftgröße Links*, `--ck-links-size`, Standard `1em`).
