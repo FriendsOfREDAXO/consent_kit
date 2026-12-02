@@ -2,6 +2,7 @@
 
 use FriendsOfRedaxo\ConsentKit\Api\Lookup;
 use FriendsOfRedaxo\ConsentKit\Api\Save;
+use FriendsOfRedaxo\ConsentKit\Api\Thumbnail;
 use FriendsOfRedaxo\ConsentKit\Cache;
 use FriendsOfRedaxo\ConsentKit\Cronjob\LogPurge as LogPurgeCronjob;
 use FriendsOfRedaxo\ConsentKit\Frontend;
@@ -13,6 +14,7 @@ rex_perm::register('consent_kit[log]');
 // Namespaced rex_api_function-Klassen muessen explizit registriert werden.
 rex_api_function::register('consent_kit', Save::class);
 rex_api_function::register('consent_kit_lookup', Lookup::class);
+rex_api_function::register('consent_kit_thumbnail', Thumbnail::class);
 
 if (rex_addon::get('cronjob')->isAvailable()) {
     rex_cronjob_manager::registerType(LogPurgeCronjob::class);

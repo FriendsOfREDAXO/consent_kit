@@ -10,7 +10,7 @@ Namespace `FriendsOfRedaxo\ConsentKit`.
 | --- | --- | --- |
 | `Consent::head()` | `string` | Ausgabe für den `<head>` (entspricht `REX_CONSENT_KIT[]`). |
 | `Consent::has(string $key)` | `bool` | `true`, wenn der Dienst notwendig ist oder ihm in seiner aktuellen Fassung zugestimmt wurde. Liest den Cookie des aktuellen Requests. |
-| `Consent::embed(string $key, string $html, array $options = [])` | `string` | Verpackt Markup in `<consent-embed>`. Optionen: `title` (Beschriftung), `ratio` (z. B. `'16/9'`), `poster` (Vorschaubild, eigene Adresse oder `https://`). |
+| `Consent::embed(string $key, string $html, array $options = [])` | `string` | Verpackt Markup in `<consent-embed>`. Optionen: `title` (Beschriftung), `ratio` (z. B. `'16/9'`), `poster` (Vorschaubild, eigene Adresse oder `https://`; ohne Angabe bei YouTube/Vimeo automatisch über den eigenen Server). |
 | `Consent::oembed(string $html)` | `string` | `<oembed>`-Tags von CKEditor 5/TinyMCE in gesperrte Platzhalter umwandeln. |
 | `Consent::overview(int $headingLevel = 3)` | `string` | Dienste-Übersicht als HTML für die Datenschutzerklärung. |
 | `Consent::state()` | `?array` | Inhalt des Cookies: `id`, `e`, `rev`, `ts`, `a`, `r` – oder `null`. |
