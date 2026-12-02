@@ -528,6 +528,8 @@ p { margin: 0 0 calc(.75 * var(--_rem)); }
 .muted, .links, .meta { color: var(--_muted); font-size: var(--_small-size); }
 .links { display: flex; flex-wrap: wrap; gap: calc(.25 * var(--_rem)) var(--_rem); margin: 0 0 calc(.9 * var(--_rem)); padding: 0; list-style: none; }
 .meta { margin: calc(.75 * var(--_rem)) 0 0; overflow-wrap: anywhere; }
+.facts { font-size: .8em; line-height: 1.5; }
+.facts a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
 .notice { padding: calc(.6 * var(--_rem)) calc(.75 * var(--_rem)); border: var(--_border-width) solid var(--_border); border-radius: var(--_group-radius); font-size: .9em; }
 .group { border: var(--_border-width) solid var(--_line); border-radius: var(--_group-radius); margin-bottom: var(--_gap); }
 .group-head, .service-head { display: flex; align-items: center; gap: calc(.75 * var(--_rem)); }
@@ -1091,12 +1093,20 @@ class ConsentEmbedElement extends HTMLElement {
             const links = { privacy: { label: t.privacy_policy }, imprint: { label: t.imprint } };
             for (const link of cfg.links) links[link.key] = link;
             links.service_privacy = { label: fill(t.privacy_policy_of, { name }), url: service.privacyUrl, external: true };
+            // Kurz das Wichtigste vor dem Laden: Anbieter, Drittland, Datenschutzerklaerungen (Art. 13 DSGVO)
+            const facts = [];
+            if (service.provider) facts.push(`<span>${esc(t.provider)}: ${esc(service.provider.split(',')[0].trim())}</span>`);
+            if (service.thirdCountry) facts.push(`<span>${esc(t.third_country)}: ${esc(service.thirdCountry)}</span>`);
+            if (service.privacyUrl) facts.push(`<a href="${esc(safeUrl(service.privacyUrl))}" target="_blank" rel="noopener noreferrer">${esc(fill(t.privacy_policy_of, { name }))}</a>`);
+            const own = cfg.links.find((l) => l.key === 'privacy' && l.url);
+            if (own) facts.push(`<a href="${esc(safeUrl(own.url))}">${esc(own.label || t.privacy_policy)}</a>`);
             body = `<p>${fillHtml(t.embed_text, { name }, links)}</p>
                 <div class="buttons">
                     <button type="button" class="btn" part="button" data-action="once">${esc(t.embed_once)}</button>
                     ${!service.required ? `<button type="button" class="btn" part="button" data-action="always">${esc(fill(t.embed_always, { name }))}</button>` : ''}
                     <button type="button" class="btn" part="button" data-action="settings">${esc(t.embed_settings)}</button>
-                </div>`;
+                </div>
+                ${facts.length ? `<p class="facts" part="facts">${facts.join('<span aria-hidden="true"> · </span>')}</p>` : ''}`;
         } else {
             // Nicht angelegt oder inaktiv: Ohne Dienst gaebe es keine Angaben im Hinweis und in der
             // Datenschutzerklaerung, also auch kein "einmal laden".
