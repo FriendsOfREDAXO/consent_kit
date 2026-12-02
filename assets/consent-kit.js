@@ -285,8 +285,11 @@ function clearItems(service) {
 
     for (const item of service.items) {
         const pattern = wildcard(item.name);
+        // Namen ohne * treffen beim Loeschen auch angehaengte Kennungen: _pk_id → _pk_id.3.ab12 (Matomo), _ga → _ga_XYZ
+        const variant = item.name.includes('*') ? null : new RegExp('^' + item.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[._-]');
+        const matches = (name) => pattern.test(name) || (variant !== null && variant.test(name));
         if (item.type === 'cookie') {
-            for (const name of cookieNames.filter((n) => pattern.test(decodeURIComponent(n)))) {
+            for (const name of cookieNames.filter((n) => matches(decodeURIComponent(n)))) {
                 for (const domain of domains) {
                     document.cookie = name + '=; Max-Age=0; Path=/' + (domain ? '; Domain=' + domain : '');
                 }
@@ -294,7 +297,7 @@ function clearItems(service) {
         } else if (item.type === 'local_storage' || item.type === 'session_storage') {
             try {
                 const storage = item.type === 'local_storage' ? localStorage : sessionStorage;
-                Object.keys(storage).filter((k) => pattern.test(k)).forEach((k) => storage.removeItem(k));
+                Object.keys(storage).filter((k) => matches(k)).forEach((k) => storage.removeItem(k));
             } catch (e) { /* Storage gesperrt */ }
         }
     }
@@ -540,7 +543,9 @@ p { margin: 0 0 calc(.75 * var(--_rem)); }
 .muted, .links, .meta { color: var(--_muted); font-size: var(--_small-size); }
 .links { display: flex; flex-wrap: wrap; gap: calc(.25 * var(--_rem)) var(--_rem); margin: 0 0 calc(.9 * var(--_rem)); padding: 0; list-style: none; }
 /* Datenschutzerklaerung und Impressum immer sichtbar: unter den Schaltflaechen, nicht im scrollenden Bereich */
-.foot .links { justify-content: center; margin: calc(.6 * var(--_rem)) 0 0; }
+.foot .links { justify-content: center; align-items: center; margin: calc(.6 * var(--_rem)) 0 0; }
+.foot .links a, .foot .links .more { display: inline-flex; align-items: center; min-height: 24px; }
+.foot .links .more { padding: 0; font: inherit; color: inherit; }
 .meta { margin: calc(.75 * var(--_rem)) 0 0; overflow-wrap: anywhere; }
 .facts { display: var(--ck-embed-facts, block); font-size: .8em; line-height: 1.5; }
 .facts a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
@@ -939,9 +944,11 @@ class ConsentKitElement extends HTMLElement {
         return `<button type="button" class="close" part="close" data-action="close" aria-label="${esc(cfg.texts.close)}" title="${esc(cfg.texts.close)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
     }
 
-    linksHtml() {
-        if (!cfg.links.length) return '';
-        return '<ul class="links">' + cfg.links.map((l) => `<li><a href="${esc(safeUrl(l.url))}">${esc(l.label)}</a></li>`).join('') + '</ul>';
+    /** Fusszeile: Datenschutzerklaerung, Impressum und – nach einer Entscheidung – Widerruf, immer sichtbar */
+    linksHtml(withdraw = false) {
+        const items = cfg.links.map((l) => `<li><a href="${esc(safeUrl(l.url))}">${esc(l.label)}</a></li>`);
+        if (withdraw) items.push(`<li><button type="button" class="more" part="withdraw" data-action="withdraw">${esc(cfg.texts.withdraw)}</button></li>`);
+        return items.length ? '<ul class="links">' + items.join('') + '</ul>' : '';
     }
 
     /** Zeigt der Hinweis die Gruppen direkt? Nur wo die Hoehe reicht. */
@@ -997,13 +1004,12 @@ class ConsentKitElement extends HTMLElement {
         // Widerruf wirkt fuer die Zukunft (Art. 7 Abs. 3 DSGVO) – der Hinweis steht beim Widerruf.
         const meta = core.state
             ? `<p class="meta">${esc(core.state.id ? fill(t.consent_info, { id: core.state.id, date }) : fill(t.consent_info_noid, { date }))}</p>
-               <p class="meta"><button type="button" class="more" part="withdraw" data-action="withdraw">${esc(t.withdraw)}</button></p>
                <p class="meta">${esc(t.withdraw_note)}</p>`
             : '';
         return `<div class="inner">
             <div class="head"><h2 id="ck-title" tabindex="-1">${esc(t.settings_title)}</h2>${this.closeHtml()}</div>
             <div class="body"><p>${esc(t.settings_intro)}</p>${core.gpc ? `<p class="notice">${esc(t.gpc_notice)}</p>` : ''}${groups}${meta}</div>
-            <div class="foot">${this.buttons('save')}${this.linksHtml()}</div>
+            <div class="foot">${this.buttons('save')}${this.linksHtml(!!core.state)}</div>
         </div>`;
     }
 

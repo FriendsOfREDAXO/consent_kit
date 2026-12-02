@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.0 – 2026-12-02
+
+- **Widerruf immer sichtbar:** „Einwilligung widerrufen“ steht in den Einstellungen nach einer Entscheidung in der Fußzeile neben Datenschutzerklärung und Impressum statt am Ende des scrollenden Bereichs. Einwilligungs-ID und Hinweis zur Wirkung bleiben im Inhalt. Links und Widerruf mit mindestens 24 px Trefferhöhe (WCAG 2.5.8).
+- **Widerruf löscht auch Cookies mit angehängter Kennung:** Ein Cookie-Name ohne `*` trifft beim Löschen auch Namen mit angehängtem `.`, `_` oder `-` – etwa `_pk_id.3.ab12` (Matomo) für `_pk_id` oder `_ga_XYZ` für `_ga`. Bisher blieben solche Cookies nach Widerruf oder Abwahl stehen.
+
 ## 1.12.0 – 2026-12-02
 
 - **Datenschutzerklärung und Impressum immer sichtbar:** Die Links stehen im Hinweis und in den Einstellungen unter den Schaltflächen statt am Ende des scrollenden Bereichs – auch auf kleinen Bildschirmen ohne Scrollen erreichbar.
