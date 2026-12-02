@@ -321,6 +321,7 @@ const baseCss = `
     --_muted: var(--ck-muted, #595959);
     --_border: var(--ck-border, #8c8c8c);
     --_line: var(--ck-line, #d9d9d9);
+    --_scrollbar: var(--ck-scrollbar, var(--_border));
     --_accent: var(--ck-accent, #1d4ed8);
     --_btn-bg: var(--ck-button-bg, #1f2937);
     --_btn-text: var(--ck-button-text, #ffffff);
@@ -402,6 +403,7 @@ function darkVars() {
     --_muted: var(--ck-dark-muted, #b4b4bb);
     --_border: var(--ck-dark-border, #8e8e96);
     --_line: var(--ck-dark-line, #3f3f46);
+    --_scrollbar: var(--ck-dark-scrollbar, var(--_border));
     --_accent: var(--ck-dark-accent, #93c5fd);
     --_btn-bg: var(--ck-dark-button-bg, #f4f4f5);
     --_btn-text: var(--ck-dark-button-text, #18181b);
@@ -463,13 +465,19 @@ dialog.box.bottom-right { right: var(--_rem); bottom: var(--_rem); }
 dialog.box.top-left { left: var(--_rem); top: var(--_rem); }
 dialog.box.top-right { right: var(--_rem); top: var(--_rem); }
 /*
- * WCAG 2.2 SC 2.4.11 (Fokus nicht verdeckt): Die nicht-modale Box deckt hoechstens die halbe Fensterhoehe ab
+ * WCAG 2.2 SC 2.4.11 (Fokus nicht verdeckt): Die nicht-modale Box deckt auf schmalen Fenstern hoechstens die halbe Fensterhoehe ab
  * (mindestens 18rem, damit Text und Schaltflaechen Platz haben), der Text scrollt. Verdeckt sie trotzdem ein
  * fokussiertes Element der Seite, hilft das focusin-Ereignis unten (scrollen, sonst zusammenklappen).
  */
 dialog.box.banner { --_box-max: min(calc(100vh - calc(2 * var(--_rem))), max(50vh, calc(18 * var(--_rem)))); max-height: var(--_box-max); }
 @supports (height: 100dvh) {
     dialog.box.banner { --_box-max: min(calc(100dvh - calc(2 * var(--_rem))), max(50dvh, calc(18 * var(--_rem)))); }
+}
+/* Breite Fenster: Die Box belegt nur eine Ecke (hoechstens halbe Breite) und darf die volle Hoehe nutzen –
+   verdeckten Fokus faengt das focusin-Ereignis ab. Die Halbhoehe gilt nur, wo die Box fast die ganze Breite einnimmt. */
+@media (min-width: 60em) {
+    dialog.box.banner { --_box-max: calc(100vh - calc(2 * var(--_rem))); }
+    @supports (height: 100dvh) { dialog.box.banner { --_box-max: calc(100dvh - calc(2 * var(--_rem))); } }
 }
 dialog.box.banner .inner { max-height: calc(var(--_box-max) - calc(2 * var(--_border-width))); }
 dialog.bar { left: 0; right: 0; width: 100%; border-radius: 0; border-width: var(--_border-width) 0 0; }
@@ -524,6 +532,18 @@ dialog.bar .inner { width: min(calc(72 * var(--_rem)), 100%); margin: 0 auto; }
 .foot { padding-bottom: var(--_space); border-top: var(--_border-width) solid var(--_line); padding-top: var(--_rem); }
 .banner .foot { border-top: 0; padding-top: 0; }
 .body { padding: calc(.75 * var(--_rem)) var(--_space) var(--_rem); overflow-y: auto; overscroll-behavior: contain; }
+/*
+ * Scrollbalken nur bei Bedarf (overflow auto), schmal und in eigener Farbe (Design: Scrollbalken, Breite).
+ * Chrome, Safari, Edge: ::-webkit-scrollbar – bleibt auch bei macOS-Overlay-Balken sichtbar, solange gescrollt
+ * werden kann. scrollbar-color nur fuer Firefox, sonst ignoriert Chrome die webkit-Regeln.
+ */
+.body::-webkit-scrollbar { width: var(--ck-scrollbar-size, 10px); }
+.body::-webkit-scrollbar-track { background: transparent; }
+.body::-webkit-scrollbar-thumb { background: var(--_scrollbar); background-clip: padding-box; border: 3px solid transparent; border-radius: var(--ck-scrollbar-size, 10px); }
+.body::-webkit-scrollbar-thumb:hover { background-color: var(--_text); }
+@supports (-moz-appearance: none) {
+    .body { scrollbar-width: thin; scrollbar-color: var(--_scrollbar) transparent; }
+}
 /*
  * Scroll-Hinweis: Schatten oben/unten, solange es dort weitergeht (nur CSS). Die Abdeckungen wandern mit dem
  * Inhalt (local) und verdecken den Schatten am Anfang bzw. Ende; die Schatten bleiben am Rand (scroll).
