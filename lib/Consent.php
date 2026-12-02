@@ -195,7 +195,7 @@ final class Consent
      * Verpackt externes Markup (iframe, Script-Embed) so, dass es erst nach
      * Einwilligung in den Dienst geladen wird.
      *
-     * @param array{title?: string, ratio?: string} $options ratio z. B. "16/9"
+     * @param array{title?: string, ratio?: string, poster?: string} $options ratio z. B. "16/9", poster: Vorschaubild (eigene URL oder https)
      */
     public static function embed(string $serviceKey, string $html, array $options = []): string
     {
