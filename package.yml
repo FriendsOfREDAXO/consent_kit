@@ -1,5 +1,5 @@
 package: consent_kit
-version: '1.8.0'
+version: '1.9.0'
 author: 'Friends Of REDAXO'
 supportpage: https://github.com/FriendsOfREDAXO/consent_kit/issues
 
@@ -64,6 +64,8 @@ default_config:
     consent_id: false
     block_embeds: false
     oembed: true
+    # 1.9.0: Standbild von YouTube/Vimeo im Platzhalter, ueber den eigenen Server geladen
+    video_poster: true
     revision_bump: 0
     css_vars: []
     texts: []

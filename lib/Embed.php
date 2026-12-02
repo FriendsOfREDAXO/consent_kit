@@ -8,7 +8,6 @@ namespace FriendsOfRedaxo\ConsentKit;
  */
 final class Embed
 {
-    /** @param array{title?: string, ratio?: string} $options */
     /** @param array{title?: string, ratio?: string, poster?: string} $options */
     public static function wrap(string $serviceKey, string $html, array $options = []): string
     {
@@ -19,6 +18,13 @@ final class Embed
         }
         if (isset($options['title']) && '' !== $options['title']) {
             $attributes .= ' label="' . rex_escape($options['title']) . '"';
+        }
+        // Ohne eigenes Bild: Standbild von YouTube/Vimeo ueber den eigenen Server (Einstellung video_poster)
+        if (!isset($options['poster']) && (bool) \rex_addon::get('consent_kit')->getConfig('video_poster', true)) {
+            $auto = Thumbnail::forHtml($html);
+            if (null !== $auto) {
+                $options['poster'] = $auto;
+            }
         }
         // Vorschaubild im Platzhalter (z. B. Standbild eines Videos), nur eigene Adressen oder https
         if (isset($options['poster']) && 1 === preg_match('~^(/(?!/)|https://)[^\s"<>]+$~', (string) $options['poster'])) {

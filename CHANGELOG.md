@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0 – 2026-12-02
+
+- **Vorschaubild für YouTube und Vimeo automatisch:** Platzhalter von YouTube- und Vimeo-Videos zeigen das Standbild des Videos – auch bei Einbettungen aus dem Editor (oEmbed) und automatisch verpackten iframes. Der Server lädt das Bild einmal (Proxy), prüft es und legt es unter `assets/addons/consent_kit/thumbs/` ab; der Browser fragt nicht bei YouTube oder Vimeo an. Die API `consent_kit_thumbnail` nimmt nur signierte Anfragen an. Abschaltbar in den Einstellungen (*Vorschaubild für YouTube und Vimeo*); ein eigenes `poster` hat Vorrang.
+
 ## 1.8.0 – 2026-12-02
 
 - **Vorschaubild im Platzhalter:** `Consent::embed($key, $html, ['poster' => '/media/standbild.jpg'])` zeigt das Bild abgedunkelt hinter Titel und Schaltflächen (Text und Links hell, Kontrast bleibt). Nur eigene Adressen oder `https://`; ohne `poster` bleibt alles wie bisher. Gedacht für Videos: Ein Vorschaubild vom Anbieter würde schon vor der Einwilligung laden.

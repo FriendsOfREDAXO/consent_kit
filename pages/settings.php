@@ -7,7 +7,7 @@ use FriendsOfRedaxo\ConsentKit\Repository;
 $addon = rex_addon::get('consent_kit');
 $csrf = rex_csrf_token::factory('consent_kit');
 $message = '';
-$checkboxes = ['auto_inject', 'only_needed', 'summary', 'consent_id', 'trigger', 'dismissible', 'banner_groups', 'reload_on_revoke', 'oembed', 'block_embeds', 'gcm_ads_data_redaction', 'gcm_url_passthrough'];
+$checkboxes = ['auto_inject', 'only_needed', 'summary', 'consent_id', 'trigger', 'dismissible', 'banner_groups', 'reload_on_revoke', 'oembed', 'video_poster', 'block_embeds', 'gcm_ads_data_redaction', 'gcm_url_passthrough'];
 Repository::syncYrewriteDomains();
 
 if ('post' === rex_request::requestMethod()) {
@@ -122,6 +122,7 @@ $consent = Form::text('settings[consent_days]', rex_i18n::msg('consent_kit_conse
     . Form::checkbox('settings[consent_id]', rex_i18n::msg('consent_kit_consent_id'), (bool) $get('consent_id', false), rex_i18n::msg('consent_kit_consent_id_help'))
     . Form::checkbox('settings[reload_on_revoke]', rex_i18n::msg('consent_kit_reload'), (bool) $get('reload_on_revoke', true), rex_i18n::msg('consent_kit_reload_help'))
     . Form::checkbox('settings[oembed]', rex_i18n::msg('consent_kit_oembed'), (bool) $get('oembed', true), rex_i18n::rawMsg('consent_kit_oembed_help'))
+    . Form::checkbox('settings[video_poster]', rex_i18n::msg('consent_kit_video_poster'), (bool) $get('video_poster', true), rex_i18n::rawMsg('consent_kit_video_poster_help'))
     . Form::checkbox('settings[block_embeds]', rex_i18n::msg('consent_kit_block_embeds'), (bool) $get('block_embeds', false), rex_i18n::rawMsg('consent_kit_block_embeds_help'))
     . Form::text('settings[log_days]', rex_i18n::msg('consent_kit_log_days'), (string) $get('log_days', 1095), rex_i18n::msg('consent_kit_log_days_help'), ['type' => 'number', 'min' => '0']);
 
