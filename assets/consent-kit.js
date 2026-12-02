@@ -543,9 +543,10 @@ p { margin: 0 0 calc(.75 * var(--_rem)); }
 .muted, .links, .meta { color: var(--_muted); font-size: var(--_small-size); }
 .links { display: flex; flex-wrap: wrap; gap: calc(.25 * var(--_rem)) var(--_rem); margin: 0 0 calc(.9 * var(--_rem)); padding: 0; list-style: none; }
 /* Datenschutzerklaerung und Impressum immer sichtbar: unter den Schaltflaechen, nicht im scrollenden Bereich */
-.foot .links { justify-content: center; align-items: center; margin: calc(.6 * var(--_rem)) 0 0; }
-.foot .links a, .foot .links .more { display: inline-flex; align-items: center; min-height: 24px; }
-.foot .links .more { padding: 0; font: inherit; color: inherit; }
+.foot .links { justify-content: center; align-items: center; gap: calc(.25 * var(--_rem)) calc(1.25 * var(--_rem)); margin: calc(.75 * var(--_rem)) 0 0; font-size: var(--ck-links-size, 1em); }
+.foot .links a, .foot .links .more { display: inline-flex; align-items: center; min-height: 24px; color: var(--_accent); text-decoration: underline; text-underline-offset: .2em; }
+.foot .links .more { padding: 0; font: inherit; background: none; border: 0; cursor: pointer; }
+.foot .links a:hover, .foot .links .more:hover { text-decoration-thickness: 2px; }
 .meta { margin: calc(.75 * var(--_rem)) 0 0; overflow-wrap: anywhere; }
 .facts { display: var(--ck-embed-facts, block); font-size: .8em; line-height: 1.5; }
 .facts a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }

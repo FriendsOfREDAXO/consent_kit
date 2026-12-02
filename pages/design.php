@@ -50,6 +50,7 @@ $variables = [
     'heading-size' => ['length', '1.2em', null],
     'heading-weight' => ['number', '700', null],
     'small-size' => ['length', '0.875em', null],
+    'links-size' => ['length', '1em', null],
     'button-weight' => ['number', '600', null],
     'switch-width' => ['length', '2.75rem', null],
     'switch-height' => ['length', '1.5rem', null],
@@ -238,7 +239,7 @@ $field = static function (string $name, string $type, string $default) use ($sav
 
 /* Nicht-Farbwerte nach Thema gruppiert, sonst wird die Liste unuebersichtlich. */
 $sections = [
-    'typo' => ['font', 'rem', 'font-size', 'line-height', 'heading-size', 'heading-weight', 'small-size'],
+    'typo' => ['font', 'rem', 'font-size', 'line-height', 'heading-size', 'heading-weight', 'small-size', 'links-size'],
     'spacing' => ['space', 'gap', 'width', 'settings-width'],
     'shape' => ['radius', 'button-radius', 'group-radius', 'border-width', 'switch-width', 'switch-height'],
     'buttons' => ['button-padding', 'button-weight', 'button-border-width', 'button-transform', 'button-hover-filter'],
