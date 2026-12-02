@@ -58,6 +58,15 @@ $variables = [
     'font' => ['text', 'inherit', null],
     'button-padding' => ['text', '.55rem 1rem', null],
     'button-transform' => ['text', 'none', null],
+    // Platzhalter fuer Einbettungen (<consent-embed>); Auswahlfelder: [select, Standard, null, null, Optionen]
+    'embed-radius' => ['length', '12px', null, 'radius'],
+    'embed-padding' => ['length', '1.25rem', null, 'space'],
+    'embed-width' => ['length', '36rem', null],
+    'embed-align' => ['select', 'start', null, null, ['start', 'center']],
+    'embed-buttons' => ['select', 'repeat(3, 1fr)', null, null, ['repeat(3, 1fr)', '1fr', 'repeat(auto-fit, minmax(11em, max-content))']],
+    'embed-overlay' => ['number', '0.67', null],
+    'embed-blur' => ['length', '0px', null],
+    'embed-facts' => ['select', 'block', null, null, ['block', 'none']],
 ];
 
 $prefixOf = static fn (string $name): string => str_starts_with($name, '--ck-dark-') ? '--ck-dark-' : '--ck-';
@@ -164,6 +173,7 @@ if ('post' === rex_request::requestMethod()) {
                 continue;
             }
             $valid = match ($variables[$base][0]) {
+                'select' => in_array($value, $variables[$base][4], true),
                 'color' => 1 === preg_match('~^#[0-9a-f]{6}$~i', $value),
                 'length' => 1 === preg_match('~^\d*\.?\d+(px|rem|em|%)$~', $value),
                 'number' => 1 === preg_match('~^\d*\.?\d+$~', $value),
@@ -213,6 +223,13 @@ $field = static function (string $name, string $type, string $default) use ($sav
     $label = rex_i18n::msg('consent_kit_var_' . str_replace('-', '_', $base));
     $id = 'ck-var-' . substr($name, 5);
     $data = 'data-ck-var="' . $name . '" data-default="' . rex_escape($default) . '"' . (null !== $parent ? ' data-parent="' . $prefix . $parent . '"' : '');
+    if ('select' === $type) {
+        $options = '';
+        foreach ($variables[$base][4] as $index => $option) {
+            $options .= '<option value="' . rex_escape($option) . '"' . ($option === $value ? ' selected' : '') . '>' . rex_i18n::msg('consent_kit_var_' . str_replace('-', '_', $base) . '_' . $index) . '</option>';
+        }
+        return '<div class="ck-var"><label for="' . $id . '">' . $label . '</label><select class="form-control" id="' . $id . '" name="vars[' . $name . ']" ' . $data . '>' . $options . '</select></div>';
+    }
     if ('color' === $type) {
         return '<div class="ck-var"><label for="' . $id . '">' . $label . '</label><span class="ck-color"><input type="color" id="' . $id . '" name="vars[' . $name . ']" value="' . rex_escape($value) . '" ' . $data . '><output for="' . $id . '">' . rex_escape($value) . '</output></span></div>';
     }
@@ -225,6 +242,7 @@ $sections = [
     'spacing' => ['space', 'gap', 'width', 'settings-width'],
     'shape' => ['radius', 'button-radius', 'group-radius', 'border-width', 'switch-width', 'switch-height'],
     'buttons' => ['button-padding', 'button-weight', 'button-border-width', 'button-transform', 'button-hover-filter'],
+    'embed' => ['embed-radius', 'embed-padding', 'embed-width', 'embed-align', 'embed-buttons', 'embed-overlay', 'embed-blur', 'embed-facts'],
     'trigger' => ['trigger-size', 'trigger-icon-size', 'trigger-radius', 'trigger-shadow'],
 ];
 
@@ -291,6 +309,8 @@ $controls = '<form method="post" action="' . rex_url::currentBackendPage() . '" 
     . '<fieldset class="ck-vars"><legend>' . rex_i18n::msg('consent_kit_design_shape') . '</legend>' . $groups['shape'] . '</fieldset>'
     . '<fieldset class="ck-vars"><legend>' . rex_i18n::msg('consent_kit_design_buttons') . '</legend>' . $groups['buttons'] . '</fieldset>'
     . '<p class="help-block">' . rex_i18n::msg('consent_kit_design_equal_buttons') . ' ' . rex_i18n::rawMsg('consent_kit_design_hover_filter_help') . '</p>'
+    . '<fieldset class="ck-vars"><legend>' . rex_i18n::msg('consent_kit_design_embed') . '</legend>'
+    . '<p class="help-block ck-vars-wide">' . rex_i18n::msg('consent_kit_design_embed_help') . '</p>' . $groups['embed'] . '</fieldset>'
     . '<fieldset class="ck-vars"><legend>' . rex_i18n::msg('consent_kit_design_trigger') . '</legend>'
     . '<p class="help-block ck-vars-wide">' . rex_i18n::msg('consent_kit_design_trigger_help') . '</p>'
     . $triggerStyleField
