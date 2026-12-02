@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.0 – 2026-12-02
+
+- **Platzhalter gestalten:** Neue Gruppe *Platzhalter für Einbettungen* unter Design (mit Vorschau): Eckenradius, Innenabstand, Textbreite, Ausrichtung (linksbündig/zentriert), Schaltflächen (nebeneinander gleich breit, untereinander, nebeneinander so breit wie nötig), Abdunklung und Unschärfe des Vorschaubilds, Drittland und Datenschutzerklärung ein/aus. CSS-Variablen `--ck-embed-radius`, `--ck-embed-padding`, `--ck-embed-width`, `--ck-embed-align`, `--ck-embed-buttons`, `--ck-embed-overlay` (0–1), `--ck-embed-blur`, `--ck-embed-facts`. Auf schmalen Platzhaltern stehen die Schaltflächen weiter untereinander.
+- **Angaben im Platzhalter wie im gemeinsamen Kern** (consent_kit_base 2.0.0-beta.4): Drittland und Datenschutzerklärung des Anbieters stehen zwischen Text und Schaltflächen; Anbieteranschrift und eigene Datenschutzerklärung entfallen dort (sie stehen in den Details und im Hinweis). Steht `{service_privacy}` schon im Erklärungstext, erscheint der Link nicht doppelt.
+
 ## 1.10.0 – 2026-12-02
 
 - **Platzhalter mit Pflichtangaben:** Unter den Schaltflächen steht kurz der Anbieter, ein Drittland (z. B. „Verarbeitung außerhalb der EU/des EWR: USA“), die Datenschutzerklärung des Dienstes und die eigene Datenschutzerklärung (wenn für die Domain hinterlegt). Werte aus den Angaben des Dienstes, Texte aus den vorhandenen Textfeldern (Anbieter, Drittland, Datenschutzerklärung); CSS-Part `facts`.

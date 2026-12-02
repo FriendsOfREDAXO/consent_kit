@@ -528,7 +528,7 @@ p { margin: 0 0 calc(.75 * var(--_rem)); }
 .muted, .links, .meta { color: var(--_muted); font-size: var(--_small-size); }
 .links { display: flex; flex-wrap: wrap; gap: calc(.25 * var(--_rem)) var(--_rem); margin: 0 0 calc(.9 * var(--_rem)); padding: 0; list-style: none; }
 .meta { margin: calc(.75 * var(--_rem)) 0 0; overflow-wrap: anywhere; }
-.facts { font-size: .8em; line-height: 1.5; }
+.facts { display: var(--ck-embed-facts, block); font-size: .8em; line-height: 1.5; }
 .facts a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
 .notice { padding: calc(.6 * var(--_rem)) calc(.75 * var(--_rem)); border: var(--_border-width) solid var(--_border); border-radius: var(--_group-radius); font-size: .9em; }
 .group { border: var(--_border-width) solid var(--_line); border-radius: var(--_group-radius); margin-bottom: var(--_gap); }
@@ -638,15 +638,21 @@ const embedCss = baseCss + `
 .placeholder {
     flex: 1 0 auto; min-width: 0;
     display: flex; flex-direction: column; justify-content: center; gap: var(--_gap);
-    aspect-ratio: var(--ck-embed-ratio, 16 / 9); padding: var(--_space);
-    color: var(--_text); background: var(--_bg);
-    border: var(--_border-width) solid var(--_border); border-radius: var(--_radius);
+    aspect-ratio: var(--ck-embed-ratio, 16 / 9); padding: var(--ck-embed-padding, var(--_space));
+    color: var(--_text); background: var(--_bg); text-align: var(--ck-embed-align, start);
+    border: var(--_border-width) solid var(--_border); border-radius: var(--ck-embed-radius, var(--_radius));
 }
-.placeholder > * { width: min(calc(36 * var(--_rem)), 100%); margin-inline: auto; }
+.placeholder > * { width: min(var(--ck-embed-width, calc(36 * var(--_rem))), 100%); margin-inline: auto; }
+/* Anordnung der Schaltflaechen (Design: nebeneinander, untereinander, automatisch); schmal immer untereinander */
+.placeholder .buttons { grid-template-columns: var(--ck-embed-buttons, repeat(3, 1fr)); justify-content: var(--ck-embed-align, start); }
+@container (max-width: 36em) { .placeholder .buttons { grid-template-columns: 1fr; } }
 h3 { margin: 0; font-size: 1.05em; }
 p { margin: 0; font-size: .925em; color: var(--_muted); }
 /* Vorschaubild (Attribut poster): Bild mit dunkler Abdeckung, Text und Links hell (Kontrast) */
-.placeholder.poster { position: relative; color: #fff; border-color: transparent; background: linear-gradient(rgba(0, 0, 0, .62), rgba(0, 0, 0, .72)), var(--_poster) center / cover no-repeat, #222; }
+.placeholder.poster { position: relative; isolation: isolate; overflow: hidden; color: #fff; border-color: transparent; background: #222; }
+/* Bild und Abdunklung als eigene Ebenen: Abdunklung (--ck-embed-overlay, 0–1) und Unschaerfe (--ck-embed-blur) im Design */
+.placeholder.poster::before { content: ''; position: absolute; z-index: -2; inset: calc(-2 * var(--ck-embed-blur, 0px)); background: var(--_poster) center / cover no-repeat; filter: blur(var(--ck-embed-blur, 0px)); }
+.placeholder.poster::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(rgba(0, 0, 0, calc(var(--ck-embed-overlay, .67) - .05)), rgba(0, 0, 0, calc(var(--ck-embed-overlay, .67) + .05))); }
 .placeholder.poster p, .placeholder.poster a { color: #fff; }
 .notice { padding: calc(.6 * var(--_rem)) calc(.75 * var(--_rem)); border: var(--_border-width) dashed var(--_border); border-radius: var(--_group-radius); }
 `;
@@ -1093,20 +1099,17 @@ class ConsentEmbedElement extends HTMLElement {
             const links = { privacy: { label: t.privacy_policy }, imprint: { label: t.imprint } };
             for (const link of cfg.links) links[link.key] = link;
             links.service_privacy = { label: fill(t.privacy_policy_of, { name }), url: service.privacyUrl, external: true };
-            // Kurz das Wichtigste vor dem Laden: Anbieter, Drittland, Datenschutzerklaerungen (Art. 13 DSGVO)
-            const facts = [];
-            if (service.provider) facts.push(`<span>${esc(t.provider)}: ${esc(service.provider.split(',')[0].trim())}</span>`);
-            if (service.thirdCountry) facts.push(`<span>${esc(t.third_country)}: ${esc(service.thirdCountry)}</span>`);
-            if (service.privacyUrl) facts.push(`<a href="${esc(safeUrl(service.privacyUrl))}" target="_blank" rel="noopener noreferrer">${esc(fill(t.privacy_policy_of, { name }))}</a>`);
-            const own = cfg.links.find((l) => l.key === 'privacy' && l.url);
-            if (own) facts.push(`<a href="${esc(safeUrl(own.url))}">${esc(own.label || t.privacy_policy)}</a>`);
-            body = `<p>${fillHtml(t.embed_text, { name }, links)}</p>
+            // Erste Ebene am Inhalt (DSK OH Rn. 53, 121): Drittland und Datenschutzerklaerung des Anbieters – wie consent_kit_base
+            const facts = [
+                service.thirdCountry ? esc(t.third_country + ': ' + service.thirdCountry) : '',
+                service.privacyUrl && !String(t.embed_text).includes('{service_privacy}') ? fillHtml('{service_privacy}', { name }, links) : '',
+            ].filter(Boolean);
+            body = `<p>${fillHtml(t.embed_text, { name }, links)}</p>${facts.length ? `<p class="facts" part="facts">${facts.join(' · ')}</p>` : ''}
                 <div class="buttons">
                     <button type="button" class="btn" part="button" data-action="once">${esc(t.embed_once)}</button>
                     ${!service.required ? `<button type="button" class="btn" part="button" data-action="always">${esc(fill(t.embed_always, { name }))}</button>` : ''}
                     <button type="button" class="btn" part="button" data-action="settings">${esc(t.embed_settings)}</button>
-                </div>
-                ${facts.length ? `<p class="facts" part="facts">${facts.join('<span aria-hidden="true"> · </span>')}</p>` : ''}`;
+                </div>`;
         } else {
             // Nicht angelegt oder inaktiv: Ohne Dienst gaebe es keine Angaben im Hinweis und in der
             // Datenschutzerklaerung, also auch kein "einmal laden".
