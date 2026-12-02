@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.0 – 2026-12-02
+
+- **Datenschutzerklärung und Impressum immer sichtbar:** Die Links stehen im Hinweis und in den Einstellungen unter den Schaltflächen statt am Ende des scrollenden Bereichs – auch auf kleinen Bildschirmen ohne Scrollen erreichbar.
+- **Scroll-Hinweis:** Geht der Inhalt im Hinweis oder in den Einstellungen weiter, zeigt ein weicher Schatten am oberen bzw. unteren Rand, dass gescrollt werden kann (nur CSS, hell und dunkel).
+
 ## 1.11.0 – 2026-12-02
 
 - **Platzhalter gestalten:** Neue Gruppe *Platzhalter für Einbettungen* unter Design (mit Vorschau): Eckenradius, Innenabstand, Textbreite, Ausrichtung (linksbündig/zentriert), Schaltflächen (nebeneinander gleich breit, untereinander, nebeneinander so breit wie nötig), Abdunklung und Unschärfe des Vorschaubilds, Drittland und Datenschutzerklärung ein/aus. CSS-Variablen `--ck-embed-radius`, `--ck-embed-padding`, `--ck-embed-width`, `--ck-embed-align`, `--ck-embed-buttons`, `--ck-embed-overlay` (0–1), `--ck-embed-blur`, `--ck-embed-facts`. Auf schmalen Platzhaltern stehen die Schaltflächen weiter untereinander.

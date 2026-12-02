@@ -521,12 +521,26 @@ dialog.bar .inner { width: min(calc(72 * var(--_rem)), 100%); margin: 0 auto; }
 .foot { padding-bottom: var(--_space); border-top: var(--_border-width) solid var(--_line); padding-top: var(--_rem); }
 .banner .foot { border-top: 0; padding-top: 0; }
 .body { padding: calc(.75 * var(--_rem)) var(--_space) var(--_rem); overflow-y: auto; overscroll-behavior: contain; }
+/*
+ * Scroll-Hinweis: Schatten oben/unten, solange es dort weitergeht (nur CSS). Die Abdeckungen wandern mit dem
+ * Inhalt (local) und verdecken den Schatten am Anfang bzw. Ende; die Schatten bleiben am Rand (scroll).
+ */
+.body {
+    --_scroll-shadow: color-mix(in srgb, var(--_text) 22%, transparent);
+    background:
+        linear-gradient(var(--_bg) 30%, transparent) center top / 100% calc(2.5 * var(--_rem)) no-repeat local,
+        linear-gradient(transparent, var(--_bg) 70%) center bottom / 100% calc(2.5 * var(--_rem)) no-repeat local,
+        radial-gradient(farthest-side at 50% 0, var(--_scroll-shadow), transparent) center top / 100% calc(.9 * var(--_rem)) no-repeat scroll,
+        radial-gradient(farthest-side at 50% 100%, var(--_scroll-shadow), transparent) center bottom / 100% calc(.9 * var(--_rem)) no-repeat scroll;
+}
 h2 { margin: 0; font-size: var(--_heading-size); font-weight: var(--_heading-weight); line-height: 1.3; }
 h2:focus { outline: none; }
 h3 { margin: 0; font-size: 1em; }
 p { margin: 0 0 calc(.75 * var(--_rem)); }
 .muted, .links, .meta { color: var(--_muted); font-size: var(--_small-size); }
 .links { display: flex; flex-wrap: wrap; gap: calc(.25 * var(--_rem)) var(--_rem); margin: 0 0 calc(.9 * var(--_rem)); padding: 0; list-style: none; }
+/* Datenschutzerklaerung und Impressum immer sichtbar: unter den Schaltflaechen, nicht im scrollenden Bereich */
+.foot .links { justify-content: center; margin: calc(.6 * var(--_rem)) 0 0; }
 .meta { margin: calc(.75 * var(--_rem)) 0 0; overflow-wrap: anywhere; }
 .facts { display: var(--ck-embed-facts, block); font-size: .8em; line-height: 1.5; }
 .facts a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
@@ -940,8 +954,8 @@ class ConsentKitElement extends HTMLElement {
         const groups = this.withGroups ? this.groupsHtml(false) : '';
         return `<div class="inner">
             <div class="text"><div class="head"><h2 id="ck-title" tabindex="-1">${esc(t.title)}</h2>${cfg.dismiss ? this.closeHtml() : ''}</div>
-            <div class="body"><p>${esc(t.intro)}</p>${cfg.summary ? `<p class="summary" part="summary">${esc(cfg.summary)}</p>` : ''}${core.gpc ? `<p class="notice">${esc(t.gpc_notice)}</p>` : ''}${groups}${this.linksHtml()}</div></div>
-            <div class="foot">${this.buttons(this.withGroups ? 'save' : 'settings')}</div>
+            <div class="body"><p>${esc(t.intro)}</p>${cfg.summary ? `<p class="summary" part="summary">${esc(cfg.summary)}</p>` : ''}${core.gpc ? `<p class="notice">${esc(t.gpc_notice)}</p>` : ''}${groups}</div></div>
+            <div class="foot">${this.buttons(this.withGroups ? 'save' : 'settings')}${this.linksHtml()}</div>
         </div>`;
     }
 
@@ -988,8 +1002,8 @@ class ConsentKitElement extends HTMLElement {
             : '';
         return `<div class="inner">
             <div class="head"><h2 id="ck-title" tabindex="-1">${esc(t.settings_title)}</h2>${this.closeHtml()}</div>
-            <div class="body"><p>${esc(t.settings_intro)}</p>${core.gpc ? `<p class="notice">${esc(t.gpc_notice)}</p>` : ''}${groups}${this.linksHtml()}${meta}</div>
-            <div class="foot">${this.buttons('save')}</div>
+            <div class="body"><p>${esc(t.settings_intro)}</p>${core.gpc ? `<p class="notice">${esc(t.gpc_notice)}</p>` : ''}${groups}${meta}</div>
+            <div class="foot">${this.buttons('save')}${this.linksHtml()}</div>
         </div>`;
     }
 
