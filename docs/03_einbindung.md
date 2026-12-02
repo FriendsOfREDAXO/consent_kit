@@ -75,6 +75,8 @@ echo Consent::embed(
 );
 ```
 
+Mit `'poster' => '/media/standbild.jpg'` zeigt der Platzhalter ein Vorschaubild (abgedunkelt, Text und Schaltflächen bleiben lesbar). Erlaubt sind eigene Adressen und `https://`. Das Bild sollte von der eigenen Website kommen – ein Vorschaubild vom Anbieter (z. B. `i.ytimg.com`) würde schon vor der Einwilligung Daten übertragen.
+
 Das Original-Markup liegt inert in einem `<template>` und gelangt erst nach Einwilligung in die Seite. Der Platzhalter bietet drei gleich gestaltete Schaltflächen: „Inhalt einmal laden“ (ohne Speicherung), „… immer erlauben“ (speichert die Einwilligung für den Dienst) und „Datenschutz-Einstellungen öffnen“.
 
 Im Text des Platzhalters (**Texte → Platzhalter für externe Inhalte → Erklärung**) stehen neben `{name}` drei Link-Platzhalter zur Verfügung; der übrige Text bleibt maskiert:

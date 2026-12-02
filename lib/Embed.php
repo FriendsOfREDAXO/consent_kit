@@ -9,6 +9,7 @@ namespace FriendsOfRedaxo\ConsentKit;
 final class Embed
 {
     /** @param array{title?: string, ratio?: string} $options */
+    /** @param array{title?: string, ratio?: string, poster?: string} $options */
     public static function wrap(string $serviceKey, string $html, array $options = []): string
     {
         $attributes = ' service="' . rex_escape($serviceKey) . '"';
@@ -18,6 +19,10 @@ final class Embed
         }
         if (isset($options['title']) && '' !== $options['title']) {
             $attributes .= ' label="' . rex_escape($options['title']) . '"';
+        }
+        // Vorschaubild im Platzhalter (z. B. Standbild eines Videos), nur eigene Adressen oder https
+        if (isset($options['poster']) && 1 === preg_match('~^(/(?!/)|https://)[^\s"<>]+$~', (string) $options['poster'])) {
+            $attributes .= ' poster="' . rex_escape((string) $options['poster']) . '"';
         }
         if (isset($options['ratio']) && 1 === preg_match('~^\d+(\.\d+)?\s*/\s*\d+(\.\d+)?$~', $options['ratio'])) {
             $attributes .= ' style="--ck-embed-ratio:' . $options['ratio'] . '"';

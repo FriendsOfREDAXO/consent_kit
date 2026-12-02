@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0 – 2026-12-02
+
+- **Vorschaubild im Platzhalter:** `Consent::embed($key, $html, ['poster' => '/media/standbild.jpg'])` zeigt das Bild abgedunkelt hinter Titel und Schaltflächen (Text und Links hell, Kontrast bleibt). Nur eigene Adressen oder `https://`; ohne `poster` bleibt alles wie bisher. Gedacht für Videos: Ein Vorschaubild vom Anbieter würde schon vor der Einwilligung laden.
+
 ## 1.7.0 – 2026-11-29
 
 - **Eine Datenquelle für drei Systeme:** Die Dienst-Vorlagen kommen aus [KLXM/consent_kit_base](https://github.com/KLXM/consent_kit_base) – gemeinsam mit consent_kit für REDAXO 6 und KLXM Studio. Vorbereitet für den Umstieg auf REDAXO 6. Eine Prüfung (GitHub Action) lehnt Änderungen an `presets/` von Hand ab; neue Dienste werden beim Kern eingereicht.

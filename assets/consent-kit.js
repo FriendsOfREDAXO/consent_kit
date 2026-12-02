@@ -643,6 +643,9 @@ const embedCss = baseCss + `
 .placeholder > * { width: min(calc(36 * var(--_rem)), 100%); margin-inline: auto; }
 h3 { margin: 0; font-size: 1.05em; }
 p { margin: 0; font-size: .925em; color: var(--_muted); }
+/* Vorschaubild (Attribut poster): Bild mit dunkler Abdeckung, Text und Links hell (Kontrast) */
+.placeholder.poster { position: relative; color: #fff; border-color: transparent; background: linear-gradient(rgba(0, 0, 0, .62), rgba(0, 0, 0, .72)), var(--_poster) center / cover no-repeat, #222; }
+.placeholder.poster p, .placeholder.poster a { color: #fff; }
 .notice { padding: calc(.6 * var(--_rem)) calc(.75 * var(--_rem)); border: var(--_border-width) dashed var(--_border); border-radius: var(--_group-radius); }
 `;
 
@@ -1102,6 +1105,12 @@ class ConsentEmbedElement extends HTMLElement {
         }
         this.shadowRoot.innerHTML = `<style${styleNonce()}>${embedCss}</style>${customStyle()}
             <div class="placeholder" part="placeholder" role="group" aria-labelledby="ck-embed-title">${heading}${body}</div><slot></slot>`;
+        const poster = this.getAttribute('poster');
+        if (poster) {
+            const box = this.shadowRoot.querySelector('.placeholder');
+            box.classList.add('poster');
+            box.style.setProperty('--_poster', `url("${safeUrl(poster).replace(/["\\\n]/g, '')}")`);
+        }
         this.shadowRoot.addEventListener('click', (event) => {
             const action = event.target.closest('button')?.dataset.action;
             if (action === 'once') {
