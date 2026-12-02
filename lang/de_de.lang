@@ -477,6 +477,7 @@ consent_kit_var_line_height = Zeilenhöhe
 consent_kit_var_heading_size = Überschriftgröße
 consent_kit_var_heading_weight = Überschriftstärke
 consent_kit_var_small_size = Größe Nebentext
+consent_kit_var_links_size = Schriftgröße Links (Fußzeile)
 consent_kit_var_button_weight = Schriftstärke Schaltflächen
 consent_kit_var_button_padding = Innenabstand Schaltflächen
 consent_kit_var_button_transform = Schreibweise Schaltflächen

@@ -477,6 +477,7 @@ consent_kit_var_line_height = Line height
 consent_kit_var_heading_size = Heading size
 consent_kit_var_heading_weight = Heading weight
 consent_kit_var_small_size = Secondary text size
+consent_kit_var_links_size = Link size (footer)
 consent_kit_var_button_weight = Button font weight
 consent_kit_var_button_padding = Button padding
 consent_kit_var_button_transform = Button letter case
