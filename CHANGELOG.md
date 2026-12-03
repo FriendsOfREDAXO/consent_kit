@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.0 – 2026-12-03
+
+- **Platzhalter mit Vorschaubild schneidet auf schmalen Bildschirmen nichts mehr ab:** `clip-path` statt `overflow: hidden` – sonst griff die Mindesthöhe aus `aspect-ratio` nicht mehr, und auf dem Handy fehlten Titel und Schaltflächen („YouTube immer erlauben“, „Datenschutz-Einstellungen öffnen“). Wie consent_kit_base 2.0.0-beta.7.
+- **Platzhalter zentriert:** Text, Angaben und Schaltflächen stehen standardmäßig mittig (`--ck-embed-align: center`), wie im gemeinsamen Kern; linksbündig unter Design → Platzhalter oder mit `--ck-embed-align: start`.
+
 ## 1.14.0 – 2026-12-02
 
 - **Eigener Scrollbalken:** Hinweis und Einstellungen zeigen einen schmalen Scrollbalken in eigener Farbe, sobald gescrollt werden kann – auch unter macOS, wo Balken sonst erst beim Scrollen erscheinen. Design: *Scrollbalken* (Farbe hell/dunkel, folgt anfangs dem Rahmen) und *Breite Scrollbalken* (`--ck-scrollbar`, `--ck-dark-scrollbar`, `--ck-scrollbar-size`). Firefox: `scrollbar-color`, schmal.

@@ -679,17 +679,18 @@ const embedCss = baseCss + `
     flex: 1 0 auto; min-width: 0;
     display: flex; flex-direction: column; justify-content: center; gap: var(--_gap);
     aspect-ratio: var(--ck-embed-ratio, 16 / 9); padding: var(--ck-embed-padding, var(--_space));
-    color: var(--_text); background: var(--_bg); text-align: var(--ck-embed-align, start);
+    color: var(--_text); background: var(--_bg); text-align: var(--ck-embed-align, center);
     border: var(--_border-width) solid var(--_border); border-radius: var(--ck-embed-radius, var(--_radius));
 }
 .placeholder > * { width: min(var(--ck-embed-width, calc(36 * var(--_rem))), 100%); margin-inline: auto; }
 /* Anordnung der Schaltflaechen (Design: nebeneinander, untereinander, automatisch); schmal immer untereinander */
-.placeholder .buttons { grid-template-columns: var(--ck-embed-buttons, repeat(3, 1fr)); justify-content: var(--ck-embed-align, start); }
+.placeholder .buttons { grid-template-columns: var(--ck-embed-buttons, repeat(3, 1fr)); justify-content: var(--ck-embed-align, center); }
 @container (max-width: 36em) { .placeholder .buttons { grid-template-columns: 1fr; } }
 h3 { margin: 0; font-size: 1.05em; }
 p { margin: 0; font-size: .925em; color: var(--_muted); }
 /* Vorschaubild (Attribut poster): Bild mit dunkler Abdeckung, Text und Links hell (Kontrast) */
-.placeholder.poster { position: relative; isolation: isolate; overflow: hidden; color: #fff; border-color: transparent; background: #222; }
+/* clip-path statt overflow: hidden – sonst greift die Mindesthoehe aus aspect-ratio nicht mehr und schmale Platzhalter schneiden Titel und Schaltflaechen ab */
+.placeholder.poster { position: relative; isolation: isolate; clip-path: inset(0 round var(--ck-embed-radius, var(--_radius))); color: #fff; border-color: transparent; background: #222; }
 /* Bild und Abdunklung als eigene Ebenen: Abdunklung (--ck-embed-overlay, 0–1) und Unschaerfe (--ck-embed-blur) im Design */
 .placeholder.poster::before { content: ''; position: absolute; z-index: -2; inset: calc(-2 * var(--ck-embed-blur, 0px)); background: var(--_poster) center / cover no-repeat; filter: blur(var(--ck-embed-blur, 0px)); }
 .placeholder.poster::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(rgba(0, 0, 0, calc(var(--ck-embed-overlay, .67) - .05)), rgba(0, 0, 0, calc(var(--ck-embed-overlay, .67) + .05))); }
