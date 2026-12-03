@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.16.0 – 2026-12-03
+
+- **Strenge Content-Security-Policy ohne Nonce:** Banner und Platzhalter bringen ihr CSS als Constructable Stylesheet (`adoptedStyleSheets`) statt als `<style>` mit. Damit reicht `style-src 'self'` – vorher sperrte eine Policy ohne Nonce das gesamte Aussehen. Ohne Unterstützung im Browser bleibt es beim `<style>` mit Nonce.
+- Das Basis-CSS liegt jetzt in der Ebene `@layer consent-kit`: Ein eigenes Stylesheet (Design → eigene CSS-Datei) gewinnt dadurch immer, auch bei geringerer Spezifität.
+- **Seitenverhältnis als Attribut:** `Consent::embed(…, ['ratio' => '16/9'])` erzeugt `ratio="16/9"` statt `style="--ck-embed-ratio:…"` (ein `style`-Attribut verletzt `style-src` ohne `'unsafe-inline'`). Von Hand geschriebenes `style="--ck-embed-ratio: …"` funktioniert weiter.
+
 ## 1.15.0 – 2026-12-03
 
 - **Platzhalter mit Vorschaubild schneidet auf schmalen Bildschirmen nichts mehr ab:** `clip-path` statt `overflow: hidden` – sonst griff die Mindesthöhe aus `aspect-ratio` nicht mehr, und auf dem Handy fehlten Titel und Schaltflächen („YouTube immer erlauben“, „Datenschutz-Einstellungen öffnen“). Wie consent_kit_base 2.0.0-beta.7.

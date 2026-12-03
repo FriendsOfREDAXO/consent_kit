@@ -100,10 +100,12 @@ Ist der Dienst nicht angelegt, inaktiv oder der aktuellen Domain nicht zugeordne
 Ohne PHP:
 
 ```html
-<consent-embed service="youtube" label="Imagefilm" style="--ck-embed-ratio: 16/9">
+<consent-embed service="youtube" label="Imagefilm" ratio="16/9">
     <template><iframe src="https://www.youtube-nocookie.com/embed/…" title="Imagefilm"></iframe></template>
 </consent-embed>
 ```
+
+`ratio` setzt das Seitenverhältnis des Platzhalters (z. B. `16/9`, `4/3`, `9/16`). Das ältere `style="--ck-embed-ratio: 16/9"` funktioniert weiter, ist aber bei einer Content-Security-Policy ohne `'unsafe-inline'` für Styles gesperrt.
 
 Auch Script-Einbettungen funktionieren – Scripts im `<template>` werden nach dem Laden ausgeführt:
 

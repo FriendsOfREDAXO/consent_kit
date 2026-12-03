@@ -128,7 +128,7 @@ Was sich mit Variablen nicht erreichen lässt, geht über eine eigene CSS-Datei:
 caption { text-transform: uppercase; }
 ```
 
-Angegeben wird ein projektinterner Pfad (`/assets/consent-kit.css`) oder eine vollständige Adresse. Zwei Dinge sind dabei zu beachten: Eine Datei auf fremder Domain muss dort erreichbar und in der `Content-Security-Policy` der Website erlaubt sein. Und das eigene Stylesheet steht hinter dem Basis-CSS – bei gleicher Spezifität gewinnt es, `!important` ist selten nötig.
+Angegeben wird ein projektinterner Pfad (`/assets/consent-kit.css`) oder eine vollständige Adresse. Zwei Dinge sind dabei zu beachten: Eine Datei auf fremder Domain muss dort erreichbar und in der `Content-Security-Policy` der Website erlaubt sein. Und das eigene Stylesheet gewinnt gegen das Basis-CSS (das liegt in der Ebene `@layer consent-kit`) – auch bei geringerer Spezifität; `!important` ist nicht nötig.
 
 An projektinterne Pfade hängt Consent Kit die Änderungszeit der Datei an (`?v=…`), damit Besucher nach einer Änderung nicht die alte Fassung aus dem Browser-Cache sehen. Ein selbst angegebener Query-String bleibt unverändert, ebenso eine vollständige Adresse.
 

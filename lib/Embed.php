@@ -31,7 +31,8 @@ final class Embed
             $attributes .= ' poster="' . rex_escape((string) $options['poster']) . '"';
         }
         if (isset($options['ratio']) && 1 === preg_match('~^\d+(\.\d+)?\s*/\s*\d+(\.\d+)?$~', $options['ratio'])) {
-            $attributes .= ' style="--ck-embed-ratio:' . $options['ratio'] . '"';
+            // als Attribut, das Element setzt die Variable per CSSOM – ein style-Attribut sperrt style-src ohne 'unsafe-inline'
+            $attributes .= ' ratio="' . rex_escape(str_replace(' ', '', (string) $options['ratio'])) . '"';
         }
         return '<consent-embed' . $attributes . '><template>' . $html . '</template></consent-embed>';
     }

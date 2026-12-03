@@ -236,6 +236,29 @@ const nonce = () => document.querySelector('script[nonce]')?.nonce || '';
 /** Nonce fuer das <style> im Shadow DOM, sonst sperrt style-src ohne 'unsafe-inline' das ganze CSS. */
 const styleNonce = () => (nonce() ? ` nonce="${esc(nonce())}"` : '');
 
+/*
+ * CSS im Shadow DOM als Constructable Stylesheet: gilt auch bei style-src 'self' ohne Nonce (kein <style>).
+ * Das Basis-CSS liegt in einer Ebene (@layer), damit das eigene Stylesheet (<link>, cssUrl) weiter gewinnt –
+ * adoptierte Sheets stehen in der Kaskade sonst hinter dem <link>. Ohne Unterstuetzung: <style> mit Nonce wie bisher.
+ */
+const adoptedSheets = new Map();
+const canAdopt = typeof CSSStyleSheet === 'function' && 'replaceSync' in CSSStyleSheet.prototype && 'adoptedStyleSheets' in Document.prototype;
+function shadowCss(root, css) {
+    if (canAdopt) {
+        let sheet = adoptedSheets.get(css);
+        try {
+            if (!sheet) {
+                sheet = new CSSStyleSheet();
+                sheet.replaceSync(`@layer consent-kit {\n${css}\n}`);
+                adoptedSheets.set(css, sheet);
+            }
+            root.adoptedStyleSheets = [sheet];
+            return '';
+        } catch { /* Rueckfall unten */ }
+    }
+    return `<style${styleNonce()}>${css}</style>`;
+}
+
 function run(code, label) {
     if (!code) return;
     // Als Inline-Script mit Nonce: laeuft auch unter CSP ohne 'unsafe-eval', gleicher Funktions-Scope wie new Function
@@ -700,8 +723,8 @@ p { margin: 0; font-size: .925em; color: var(--_muted); }
 
 /*
  * Eigenes Stylesheet im Shadow DOM. Als <link> statt adoptedStyleSheets, damit die Datei
- * keinen CORS-Header braucht und der Browser sie normal cachen kann. Sie steht hinter dem
- * Basis-CSS und gewinnt damit bei gleicher Spezifitaet.
+ * keinen CORS-Header braucht und der Browser sie normal cachen kann. Das Basis-CSS liegt in der
+ * Ebene consent-kit (siehe shadowCss), die Datei ohne Ebene gewinnt damit immer.
  */
 function customStyle() {
     return cfg.cssUrl ? `<link rel="stylesheet" href="${esc(cfg.cssUrl)}">` : '';
@@ -747,7 +770,7 @@ class ConsentKitElement extends HTMLElement {
             if (name.startsWith('--ck-')) this.style.setProperty(name, value);
         }
         syncHoverFilter(this);
-        this.shadowRoot.innerHTML = `<style${styleNonce()}>${kitCss}</style>${customStyle()}<dialog part="dialog" aria-labelledby="ck-title"></dialog><button type="button" class="trigger ${esc(cfg.triggerPosition)}" part="trigger" hidden aria-label="${esc(cfg.texts.trigger)}" title="${esc(cfg.texts.trigger)}">${triggerIcon(cfg.triggerIcon)}</button>`;
+        this.shadowRoot.innerHTML = `${shadowCss(this.shadowRoot, kitCss)}${customStyle()}<dialog part="dialog" aria-labelledby="ck-title"></dialog><button type="button" class="trigger ${esc(cfg.triggerPosition)}" part="trigger" hidden aria-label="${esc(cfg.texts.trigger)}" title="${esc(cfg.texts.trigger)}">${triggerIcon(cfg.triggerIcon)}</button>`;
         this.dialog = this.shadowRoot.querySelector('dialog');
         this.trigger = this.shadowRoot.querySelector('.trigger');
 
@@ -1158,8 +1181,11 @@ class ConsentEmbedElement extends HTMLElement {
             console.warn(`[consent-kit] <consent-embed service="${key}">: service missing or inactive on this domain`);
             body = `<p>${esc(t.embed_unavailable)}</p>${cfg.editorHint ? `<p class="notice">${esc(cfg.editorHint.replace('{0}', key))}</p>` : ''}`;
         }
-        this.shadowRoot.innerHTML = `<style${styleNonce()}>${embedCss}</style>${customStyle()}
+        this.shadowRoot.innerHTML = `${shadowCss(this.shadowRoot, embedCss)}${customStyle()}
             <div class="placeholder" part="placeholder" role="group" aria-labelledby="ck-embed-title">${heading}${body}</div><slot></slot>`;
+        // Seitenverhaeltnis aus ratio="16/9" (statt style-Attribut, strenge CSP)
+        const ratio = this.getAttribute('ratio');
+        if (ratio && /^\d+(\.\d+)?\/\d+(\.\d+)?$/.test(ratio)) this.style.setProperty('--ck-embed-ratio', ratio.replace('/', ' / '));
         const poster = this.getAttribute('poster');
         if (poster) {
             const box = this.shadowRoot.querySelector('.placeholder');
