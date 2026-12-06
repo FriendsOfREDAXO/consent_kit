@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.17.0-beta1 – 2026-12-06
+
+### Features
+
+- **Content Security Policy mit upkeep ohne Handarbeit:** Ist das AddOn upkeep installiert und dort die CSP eingeschaltet („Nur melden“ oder „Durchsetzen“), meldet Consent Kit die Hosts aller aktiven Dienste der Domain an (`KLXM\Upkeep\Csp::allow(…, 'consent_kit')`). Neue oder geänderte Dienste funktionieren dadurch auch bei durchgesetzter CSP sofort; upkeep zeigt die Quellen bei den AddOn-Quellen.
+- **Hosts werden erkannt** aus dem ausgelieferten Code (nach Varianten und Parametern: `<script src>`, `<iframe src>`, `<img src>`, Medien, Stylesheets, URLs im JavaScript), aus der Vorlage (`presets/_csp.json` aus consent_kit_base, u. a. Google Analytics/Ads/Tag Manager, Meta, LinkedIn, Hotjar, Clarity) und aus den Domains eingebetteter Inhalte (`frame-src`, mit Subdomains).
+- **Ohne upkeep:** Die Übersicht der Dienste zeigt unter **Content Security Policy** alle Hosts mit Diensten und fertige Zeilen zum Übernehmen in die eigene Richtlinie.
+- **Eigene Quellen je Dienst:** *Erweitert → Zusätzliche Quellen für die Content Security Policy* (je Zeile `direktive quelle …`) für Hosts, die nicht im Code stehen. Darunter die automatisch erkannten Quellen des Dienstes.
+- `tools/presets-update.php` übernimmt `presets/_csp.json` aus dem Kern (geprüft); andere `_`-Dateien weiterhin nicht.
+
+### Rückwärtskompatibel
+
+Ja. Ohne upkeep bzw. mit ausgeschalteter CSP sendet Consent Kit nichts an upkeep; Ausgabe, Einwilligung und Revisionen der Dienste bleiben unverändert. Neue Spalte `csp` (leer) in `rex_consent_kit_service`.
+
 ## 1.16.0 – 2026-12-03
 
 - **Strenge Content-Security-Policy ohne Nonce:** Banner und Platzhalter bringen ihr CSS als Constructable Stylesheet (`adoptedStyleSheets`) statt als `<style>` mit. Damit reicht `style-src 'self'` – vorher sperrte eine Policy ohne Nonce das gesamte Aussehen. Ohne Unterstützung im Browser bleibt es beim `<style>` mit Nonce.

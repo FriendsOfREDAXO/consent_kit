@@ -8,6 +8,8 @@
 
 Every `presets/*.json` file holds a list of service presets. All files are merged by `PresetRepository`.
 
+`presets/_csp.json` (also from consent_kit_base) lists Content Security Policy hosts per preset key (`script`, `connect`, `img`, `frame`, optionally `style`, `font`, `media`). `lib/Csp.php` adds them to the hosts found in the service code. A `_csp.json` in `data/addons/consent_kit/presets/` is read as well.
+
 ```json
 {
   "services": [

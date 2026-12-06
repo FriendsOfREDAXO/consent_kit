@@ -50,6 +50,30 @@ Manche Dienste laufen nicht als Script, sondern als eingebetteter Inhalt: ein Yo
 
 Genutzt wird die Liste an drei Stellen: von der automatischen Umwandlung der `<oembed>`-Tags aus den Editoren, von „iframes bekannter Dienste automatisch sperren“ und bei `Consent::embed()` nur zur Anzeige des Namens. Die Vorlagen bringen die passenden Domains mit. Dienste, die nichts einbetten (Statistik, Pixel), lassen das Feld leer.
 
+### Content Security Policy
+
+Sendet die Website eine Content Security Policy (CSP), dürfen nur erlaubte Hosts Skripte, Daten, Bilder oder iframes liefern. Consent Kit ermittelt die Hosts jedes aktiven Dienstes selbst:
+
+| Quelle | Direktive |
+|---|---|
+| `<script src>` im Code | `script-src` |
+| `<iframe src>` im Code, **Domains eingebetteter Inhalte** (mit Subdomains) | `frame-src` |
+| `<img src>` im Code | `img-src` |
+| `<video>`/`<audio>`/`<source>` | `media-src` |
+| Stylesheets (`<link rel="stylesheet">`) | `style-src` |
+| übrige URLs im JavaScript (`https://…`, `//…`) | `script-src`, `connect-src`, `img-src` |
+| Vorlage (`presets/_csp.json`, z. B. Google Analytics, Meta, Hotjar) | wie dort angegeben |
+| **Erweitert → Zusätzliche Quellen** | je Zeile `direktive quelle …` |
+
+Ausgewertet wird der Code, wie er ausgeliefert wird – nach Varianten und Parametern (eine Matomo-URL aus einem Parameter zählt also mit). Die eigene Domain deckt `'self'` ab und wird nicht wiederholt.
+
+- **Mit upkeep:** Ist im AddOn upkeep die CSP eingeschaltet („Nur melden“ oder „Durchsetzen“), meldet Consent Kit die Hosts dort an (`KLXM\Upkeep\Csp::allow(…, 'consent_kit')`) – je Domain die ihrer aktiven Dienste. upkeep zeigt sie unter *Schutz → Content Security Policy* bei den AddOn-Quellen. Kommt ein Dienst dazu oder fällt weg, ändert sich die Richtlinie mit dem nächsten Seitenaufruf.
+- **Ohne upkeep** (oder mit ausgeschalteter CSP): Die Übersicht der Dienste zeigt unten unter **Content Security Policy** alle Hosts mit den Diensten dazu und fertige Zeilen zum Übernehmen in die eigene Richtlinie.
+
+Gemeldet werden alle aktiven Dienste, nicht erst die eingewilligten: Nach „Akzeptieren“ lädt Consent Kit die Skripte ohne neuen Seitenaufruf, die Richtlinie der bereits geladenen Seite muss die Hosts dann schon enthalten. Ob geladen wird, entscheidet weiterhin die Einwilligung – die CSP begrenzt nur auf bekannte Hosts.
+
+**Tag Manager und nachgeladene Skripte:** Ein Tag Manager lädt Skripte von Hosts nach, die vorher niemand kennt. Für die üblichen Google-Tags stehen die Hosts in der Vorlage. Für alles Weitere hilft `'strict-dynamic'` in `script-src` (upkeep: *Eigene Quellen* `script-src 'strict-dynamic'`): Dann dürfen Skripte mit Nonce weitere Skripte nachladen. Achtung: Mit `'strict-dynamic'` ignorieren Browser Host-Angaben und `'self'` in `script-src` – **jedes** `<script>` der Website braucht dann die Nonce (`rex_response::getNonce()`), auch eingebundene Dateien im Template.
+
 ### Nur Einbettung mit Platzhalter
 
 Das Merkmal unter **Erweitert** sagt: Dieser Dienst lädt ausschließlich über 2-Klick-Platzhalter (`Consent::embed()`, gesperrte iframes, Editor-Einbettungen) und holt die Einwilligung dort ein. Sind nur solche Dienste aktiv, entfällt mit [„Hinweis nur, wenn nötig“](01_einrichtung.md#hinweis-nur-wenn-nötig) der Hinweis beim Seitenaufruf.

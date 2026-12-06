@@ -171,6 +171,17 @@ consent_kit_gcm_signals = Google Consent Mode v2 – signals of this service
 consent_kit_gcm_signals_help = A signal becomes “granted” as soon as a service with this signal is accepted. Only needed for Google tags.
 consent_kit_embed_hosts = From which domains does this service embed content?
 consent_kit_embed_hosts_help = If Consent Kit finds an iframe or an editor embed from one of these domains in the page content, it belongs to this service and is only loaded after consent. One domain per line, subdomains are included automatically (<code>youtube.com</code> also covers <code>www.youtube.com</code>). Leave empty if the service embeds nothing – e.g. analytics or advertising scripts.
+consent_kit_csp = Additional sources for the Content Security Policy
+consent_kit_csp_help = Only needed if the service uses hosts Consent Kit does not detect itself. One line per directive, e.g. <code>script-src https://cdn.example.com</code> or <code>connect-src https://*.example.com</code>. Hosts from the code, the preset and the embed domains are added automatically.
+consent_kit_csp_detected = Detected automatically (code, preset, embed domains):
+consent_kit_csp_title = Content Security Policy
+consent_kit_csp_directive = Directive
+consent_kit_csp_source = Source
+consent_kit_csp_services = Services
+consent_kit_csp_upkeep = upkeep sends a Content Security Policy: Consent Kit registers these sources there automatically, for each domain those of its active services. They appear in upkeep under <a href="{0}">Protection → Content Security Policy</a> among the AddOn sources. Nothing to do here.
+consent_kit_csp_upkeep_off = upkeep is installed but sends no Content Security Policy. Once it is switched on under <a href="{0}">Protection → Content Security Policy</a> ("report only" or "enforce"), Consent Kit registers these sources there automatically. For a policy of your own, copy these lines:
+consent_kit_csp_manual = If the website sends a Content Security Policy, it needs these sources so the services can load after consent. Copy the lines into your own policy (server configuration, .htaccess or template). With the upkeep AddOn this happens automatically.
+consent_kit_csp_sources_help = From the code of the active services (after variants and parameters), the preset, the embed domains and the custom entries under "Advanced". All active services are registered, not only after consent: Consent Kit loads them after "Accept" without a new page request. Whether anything loads is still decided by the consent.
 consent_kit_settings_saved = Settings saved.
 consent_kit_section_domains = Legal pages and domains
 consent_kit_section_domains_intro = Privacy policy and legal notice are linked in the notice and stay readable there without a decision. YRewrite domains appear automatically; without their own legal pages those of “All domains” apply. Which services run on which domain is set on the respective service.
