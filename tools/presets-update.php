@@ -13,7 +13,8 @@
  *   Zusatz: --dry-run (nichts schreiben), --help
  *
  * Abgleich:
- * - Dateien mit „_“ am Anfang (z. B. _csp.json, nur KLXM Studio) werden nicht uebernommen.
+ * - _csp.json (CSP-Hosts je Vorlage) wird unveraendert uebernommen (lib/Csp.php). Andere Dateien mit „_“ am Anfang
+ *   werden nicht uebernommen.
  * - Felder, die dieses AddOn nicht kennt (etwa third_country in aelteren Fassungen), bleiben in der Vorlage stehen;
  *   PresetRepository liest nur, was es braucht.
  * - Was nur hier steht, bleibt erhalten: Felder einer Vorlage, die der Kern nicht hat, Sprachen in
@@ -302,7 +303,28 @@ $target = dirname(__DIR__) . '/presets';
 $incoming = [];
 $errors = [];
 $seen = [];
+$csp = null;
 foreach ($source['files'] as $file => $raw) {
+    // _csp.json: Hosts je Vorlage fuer die Content Security Policy (lib/Csp.php). Andere „_“-Dateien bleiben im Kern.
+    if ('_csp.json' === $file) {
+        $csp = json_decode($raw, true);
+        if (!is_array($csp)) {
+            $errors[] = $file . ': kein gueltiges JSON';
+            $csp = null;
+            continue;
+        }
+        foreach ($csp as $key => $entry) {
+            if (str_starts_with((string) $key, '_')) {
+                continue;
+            }
+            foreach (is_array($entry) ? $entry : [null => null] as $kind => $hosts) {
+                if (!in_array($kind, ['script', 'connect', 'img', 'frame', 'style', 'font', 'media'], true) || !is_array($hosts)) {
+                    $errors[] = $file . ' ' . $key . ': unbekannte Angabe ' . var_export($kind, true);
+                }
+            }
+        }
+        continue;
+    }
     if (str_starts_with($file, '_')) {
         continue;
     }
@@ -336,6 +358,9 @@ $local = [];
 $localFiles = [];
 foreach (glob($target . '/*.json') ?: [] as $path) {
     $file = basename($path);
+    if (str_starts_with($file, '_')) {
+        continue;
+    }
     $data = json_decode((string) file_get_contents($path), true);
     $localFiles[$file] = is_array($data) ? $data : ['services' => []];
     foreach ((array) ($data['services'] ?? []) as $preset) {
@@ -384,6 +409,18 @@ foreach ($output as $file => $data) {
     ++$written;
     if (!$dryRun) {
         file_put_contents($path, $json);
+    }
+}
+
+if (null !== $csp) {
+    $json = ck_encode($csp);
+    $path = $target . '/_csp.json';
+    if (!is_file($path) || (string) file_get_contents($path) !== $json) {
+        ++$written;
+        $report[] = '~ _csp.json (CSP-Hosts je Vorlage)';
+        if (!$dryRun) {
+            file_put_contents($path, $json);
+        }
     }
 }
 

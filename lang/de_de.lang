@@ -171,6 +171,17 @@ consent_kit_gcm_signals = Google Consent Mode v2 – Signale dieses Dienstes
 consent_kit_gcm_signals_help = Ein Signal wird „granted“, sobald ein Dienst mit diesem Signal akzeptiert ist. Nur für Google-Tags nötig.
 consent_kit_embed_hosts = Von welchen Domains bettet dieser Dienst Inhalte ein?
 consent_kit_embed_hosts_help = Findet Consent Kit im Seiteninhalt ein iframe oder eine Editor-Einbettung von einer dieser Domains, gehört sie zu diesem Dienst und wird erst nach Einwilligung geladen. Eine Domain pro Zeile, Subdomains zählen automatisch mit (<code>youtube.com</code> deckt auch <code>www.youtube.com</code> ab). Leer lassen, wenn der Dienst nichts einbettet – etwa Statistik- oder Werbe-Scripts.
+consent_kit_csp = Zusätzliche Quellen für die Content Security Policy
+consent_kit_csp_help = Nur nötig, wenn der Dienst Hosts nutzt, die Consent Kit nicht selbst erkennt. Eine Zeile je Direktive, z. B. <code>script-src https://cdn.example.com</code> oder <code>connect-src https://*.example.com</code>. Hosts aus dem Code, aus der Vorlage und aus den Einbettungs-Domains kommen automatisch dazu.
+consent_kit_csp_detected = Automatisch erkannt (Code, Vorlage, Einbettungs-Domains):
+consent_kit_csp_title = Content Security Policy
+consent_kit_csp_directive = Direktive
+consent_kit_csp_source = Quelle
+consent_kit_csp_services = Dienste
+consent_kit_csp_upkeep = upkeep sendet eine Content Security Policy: Consent Kit meldet diese Quellen dort automatisch an, für jede Domain die ihrer aktiven Dienste. Sie erscheinen in upkeep unter <a href="{0}">Schutz → Content Security Policy</a> bei den AddOn-Quellen. Hier ist nichts zu tun.
+consent_kit_csp_upkeep_off = upkeep ist installiert, sendet aber keine Content Security Policy. Ist sie unter <a href="{0}">Schutz → Content Security Policy</a> eingeschaltet („Nur melden“ oder „Durchsetzen“), meldet Consent Kit diese Quellen dort automatisch an. Für eine eigene Richtlinie diese Zeilen übernehmen:
+consent_kit_csp_manual = Sendet die Website eine Content Security Policy, braucht sie diese Quellen, damit die Dienste nach der Einwilligung laden. Die Zeilen in die eigene Richtlinie übernehmen (Server-Konfiguration, .htaccess oder Template). Mit dem AddOn upkeep geht das automatisch.
+consent_kit_csp_sources_help = Aus dem Code der aktiven Dienste (nach Varianten und Parametern), aus der Vorlage, aus den Einbettungs-Domains und aus den eigenen Angaben unter „Erweitert“. Gemeldet werden alle aktiven Dienste, nicht erst nach Einwilligung: Consent Kit lädt nach „Akzeptieren“ ohne neuen Seitenaufruf. Ob geladen wird, entscheidet weiterhin die Einwilligung.
 consent_kit_settings_saved = Einstellungen gespeichert.
 consent_kit_section_domains = Rechtstexte und Domains
 consent_kit_section_domains_intro = Datenschutzerklärung und Impressum werden im Hinweis verlinkt und bleiben dort ohne Entscheidung lesbar. Domains aus YRewrite erscheinen automatisch; ohne eigene Rechtstexte gelten die von „Alle Domains“. Welche Dienste auf welcher Domain laufen, wird beim jeweiligen Dienst festgelegt.

@@ -14,7 +14,7 @@
 2. Ist der Haken für die **Domain** gesetzt? Der Host wird ohne `www.` und Port verglichen.
 3. Bleibt in einem Code-Feld ein `{{platzhalter}}` offen, wird der Dienst für diese Domain/Sprache nicht ausgeliefert.
 4. Fehler in eigenen Scripts erscheinen in der Konsole mit dem Präfix `[consent-kit]` und dem Schlüssel des Dienstes.
-5. Bei strenger **Content Security Policy** müssen die Hosts der Anbieter in `script-src`/`connect-src`/`frame-src` erlaubt sein. Den Nonce übernimmt die Komponente vom ersten Script mit `nonce`-Attribut; das eigene Inline-Script nutzt den REDAXO-Nonce (`rex_response::getNonce()`).
+5. Bei strenger **Content Security Policy** müssen die Hosts der Anbieter erlaubt sein. Mit dem AddOn **upkeep** (CSP „Nur melden“ oder „Durchsetzen“) meldet Consent Kit sie selbst an; ohne upkeep stehen sie fertig zum Übernehmen unter **Dienste → Content Security Policy** – siehe [Content Security Policy](02_dienste.md#content-security-policy). Erkennt Consent Kit einen Host nicht, gehört er beim Dienst unter **Erweitert → Zusätzliche Quellen**. Den Nonce übernimmt die Komponente vom ersten Script mit `nonce`-Attribut; das eigene Inline-Script nutzt den REDAXO-Nonce (`rex_response::getNonce()`).
 
 ## Eine Karte erst nach Einwilligung initialisieren
 

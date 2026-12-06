@@ -5,6 +5,7 @@ use FriendsOfRedaxo\ConsentKit\Api\Save;
 use FriendsOfRedaxo\ConsentKit\Api\Thumbnail;
 use FriendsOfRedaxo\ConsentKit\Cache;
 use FriendsOfRedaxo\ConsentKit\Cronjob\LogPurge as LogPurgeCronjob;
+use FriendsOfRedaxo\ConsentKit\Csp;
 use FriendsOfRedaxo\ConsentKit\Frontend;
 
 rex_perm::register('consent_kit[]');
@@ -24,6 +25,18 @@ if (rex::isFrontend()) {
     rex_extension::register('OUTPUT_FILTER', static function (rex_extension_point $ep) {
         $ep->setSubject(Frontend::inject((string) $ep->getSubject()));
     }, rex_extension::LATE);
+
+    // Mit upkeep (CSP an): Hosts der aktiven Dienste dort anmelden, bevor upkeep die Kopfzeile sendet (LATE).
+    if (rex_addon::get('upkeep')->isAvailable()) {
+        rex_extension::register('OUTPUT_FILTER', static function (rex_extension_point $ep) {
+            try {
+                Csp::registerFrontend();
+            } catch (Throwable $e) {
+                rex_logger::logException($e);
+            }
+            return $ep->getSubject();
+        }, rex_extension::EARLY);
+    }
 }
 
 if (rex::isBackend() && rex::getUser()) {
@@ -39,6 +52,17 @@ if (rex::isBackend() && rex::getUser()) {
 
     // Links im Hinweis haengen an Artikeln und Sprachen.
     rex_extension::register(['CLANG_ADDED', 'CLANG_UPDATED', 'CLANG_DELETED'], Cache::clear(...));
+
+    // upkeep zeigt die angemeldeten Quellen unter „AddOn-Quellen“ – dafür im Backend alle Domains melden.
+    if ('upkeep' === rex_be_controller::getCurrentPagePart(1) && rex_addon::get('upkeep')->isAvailable()) {
+        rex_extension::register('PACKAGES_INCLUDED', static function () {
+            try {
+                Csp::registerBackend();
+            } catch (Throwable $e) {
+                rex_logger::logException($e);
+            }
+        });
+    }
 
     if ('consent_kit' === rex_be_controller::getCurrentPagePart(1)) {
         $addon = rex_addon::get('consent_kit');

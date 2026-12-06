@@ -3,6 +3,7 @@
 namespace FriendsOfRedaxo\ConsentKit\Backend;
 
 use FriendsOfRedaxo\ConsentKit\Cache;
+use FriendsOfRedaxo\ConsentKit\Csp;
 use FriendsOfRedaxo\ConsentKit\EmbedOnly;
 use FriendsOfRedaxo\ConsentKit\Events;
 use FriendsOfRedaxo\ConsentKit\I18n;
@@ -14,6 +15,7 @@ use FriendsOfRedaxo\ConsentKit\Repository;
 use rex;
 use rex_addon;
 use rex_article;
+use rex_clang;
 use rex_csrf_token;
 use rex_fragment;
 use rex_i18n;
@@ -168,6 +170,7 @@ final class ServiceController
         $data['key'] = strtolower(trim((string) ($data['key'] ?? '')));
         $data['name'] = trim((string) ($data['name'] ?? ''));
         $data['embed_hosts'] = preg_split('~[\s,]+~', (string) ($data['embed_hosts'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $data['csp'] = (string) ($data['csp'] ?? '');
         $data['description'] = Form::stringMap($data['description'] ?? []);
         $data['params'] = Form::stringMap($data['params'] ?? []);
 
@@ -313,7 +316,34 @@ final class ServiceController
             . '<a class="btn btn-default" href="' . rex_url::backendPage('consent_kit/services', ['func' => 'group']) . '"><i class="rex-icon fa-folder-o" aria-hidden="true"></i> ' . rex_i18n::msg('consent_kit_group_add') . '</a>'
             . ([] !== $domains ? '<span class="ck-toolbar-hint"><i class="rex-icon fa-info-circle" aria-hidden="true"></i> ' . rex_i18n::msg('consent_kit_matrix_hint') . '</span>' : '')
             . '</div>'
-            . '<div class="panel panel-default ck-matrix-panel" id="ck-overview"><table class="table table-hover ck-matrix"><thead>' . $head . '</thead><tbody>' . $body . '</tbody></table></div>';
+            . '<div class="panel panel-default ck-matrix-panel" id="ck-overview"><table class="table table-hover ck-matrix"><thead>' . $head . '</thead><tbody>' . $body . '</tbody></table></div>'
+            . $this->cspPanel();
+    }
+
+    /** Quellen der aktiven Dienste für die Content Security Policy: mit upkeep automatisch, sonst zum Übernehmen */
+    private function cspPanel(): string
+    {
+        $sources = Csp::all();
+        if ([] === $sources) {
+            return '';
+        }
+        $count = array_sum(array_map('count', $sources));
+        $rows = '';
+        foreach ($sources as $directive => $list) {
+            foreach ($list as $source => $names) {
+                $rows .= '<tr><td><code>' . rex_escape($directive) . '</code></td><td><code>' . rex_escape($source) . '</code></td><td>' . rex_escape(implode(', ', $names)) . '</td></tr>';
+            }
+        }
+        $upkeep = rex_addon::get('upkeep');
+        if (Csp::upkeepActive()) {
+            $intro = '<p class="ck-note">' . rex_i18n::rawMsg('consent_kit_csp_upkeep', rex_url::backendPage('upkeep/protection/csp')) . '</p>';
+        } else {
+            $intro = '<p class="help-block">' . rex_i18n::rawMsg($upkeep->isAvailable() ? 'consent_kit_csp_upkeep_off' : 'consent_kit_csp_manual', rex_url::backendPage('upkeep/protection/csp')) . '</p>'
+                . '<pre class="ck-csp-lines">' . rex_escape(Csp::lines($sources)) . '</pre>';
+        }
+        return '<details class="panel panel-default ck-csp" id="ck-csp"><summary class="panel-heading"><strong>' . rex_i18n::msg('consent_kit_csp_title') . '</strong> <span class="badge">' . $count . '</span></summary>'
+            . '<div class="panel-body">' . $intro . '<p class="help-block">' . rex_i18n::rawMsg('consent_kit_csp_sources_help') . '</p></div>'
+            . '<table class="table table-condensed"><thead><tr><th>' . rex_i18n::msg('consent_kit_csp_directive') . '</th><th>' . rex_i18n::msg('consent_kit_csp_source') . '</th><th>' . rex_i18n::msg('consent_kit_csp_services') . '</th></tr></thead><tbody>' . $rows . '</tbody></table></details>';
     }
 
     /**
@@ -565,7 +595,7 @@ final class ServiceController
         $service ??= [
             'id' => 0, 'key' => '', 'group_id' => 0, 'status' => true, 'name' => '', 'provider' => '', 'privacy_url' => '', 'third_country' => '',
             'description' => [], 'params' => [], 'html_head' => '', 'html_body' => '', 'js_default' => '', 'js_accept' => '', 'js_revoke' => '',
-            'gcm_signals' => [], 'embed_hosts' => [], 'embed_only' => false, 'domain_ids' => [], 'preset' => '', 'items' => [], 'variants' => [], 'events' => [],
+            'gcm_signals' => [], 'embed_hosts' => [], 'csp' => '', 'embed_only' => false, 'domain_ids' => [], 'preset' => '', 'items' => [], 'variants' => [], 'events' => [],
         ];
         // Nach einem Validierungsfehler die Eingaben behalten.
         if ([] !== $posted) {
@@ -579,6 +609,7 @@ final class ServiceController
             $service['gcm_signals'] = array_map('strval', (array) ($posted['gcm_signals'] ?? []));
             $service['domain_ids'] = 'selected' === ($posted['domain_mode'] ?? 'all') ? array_map('intval', (array) ($posted['domain_ids'] ?? [])) ?: [-1] : [];
             $service['embed_hosts'] = preg_split('~[\s,]+~', (string) ($posted['embed_hosts'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $service['csp'] = (string) ($posted['csp'] ?? '');
             $service['embed_only'] = !empty($posted['embed_only']);
             $service['events'] = Events::normalize(rex_request::post('events', 'array', []));
             $service['variants'] = [];
@@ -717,6 +748,13 @@ final class ServiceController
         }
         $advanced .= '</div><p class="help-block">' . rex_i18n::msg('consent_kit_gcm_signals_help') . '</p></fieldset>'
             . Form::textarea('service[embed_hosts]', rex_i18n::msg('consent_kit_embed_hosts'), implode("\n", $service['embed_hosts']), rex_i18n::rawMsg('consent_kit_embed_hosts_help'), ['rows' => 3, 'class' => 'ck-code', 'spellcheck' => 'false', 'placeholder' => "youtube.com\nyoutube-nocookie.com"]);
+
+        // Content Security Policy: erkannte Quellen (Code, Vorlage, Einbettungs-Domains) plus eigene Angaben
+        $detected = $service['id'] > 0 ? Csp::forService(array_merge($service, ['csp' => '']), ['id' => 0, 'host' => '*', 'privacy_article_id' => 0, 'imprint_article_id' => 0], rex_clang::getCurrent()->getCode()) : [];
+        $advanced .= Form::textarea('service[csp]', rex_i18n::msg('consent_kit_csp'), (string) $service['csp'], rex_i18n::rawMsg('consent_kit_csp_help'), ['rows' => 3, 'class' => 'ck-code', 'spellcheck' => 'false', 'placeholder' => 'script-src https://cdn.example.com']);
+        if ([] !== $detected) {
+            $advanced .= '<p class="help-block">' . rex_i18n::msg('consent_kit_csp_detected') . '</p><pre class="ck-csp-lines">' . rex_escape(Csp::lines($detected)) . '</pre>';
+        }
 
         // „Nur Einbettung mit Platzhalter“: Merkmal plus Gruende, warum der Dienst trotzdem den Hinweis braucht.
         $groupKey = '';
