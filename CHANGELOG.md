@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.18.0-beta1 – unveröffentlicht
+## 1.18.0-beta1 – 2026-12-19
 
 ### Features
 
