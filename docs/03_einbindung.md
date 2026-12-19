@@ -53,6 +53,14 @@ Scripts, die im Backend beim Dienst hinterlegt sind, brauchen nichts weiter. Fü
 
 `data-consent` ist der Schlüssel des Dienstes. Die Scripts werden aktiviert, sobald die Einwilligung vorliegt – auch bei Inhalten, die später per AJAX eingefügt werden.
 
+**Mit nonce-basierter Content Security Policy** braucht das gesperrte Script selbst die Nonce der Seite, sonst blockiert der Browser es nach der Aktivierung:
+
+```php
+<script type="text/plain" data-consent="matomo" nonce="<?= rex_response::getNonce() ?>">
+```
+
+Consent Kit gibt die Nonce nur an Scripts weiter, die sie schon tragen – nicht an Scripts, die etwa über Redaktionsinhalte in die Seite gelangen. Externe Scripts (`data-src`) ohne Nonce laufen, wenn ihr Host in `script-src` erlaubt ist (nicht mit `'strict-dynamic'`).
+
 ## Serverseitig prüfen
 
 ```php

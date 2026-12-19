@@ -417,6 +417,7 @@ consent_kit_text_duration_years_one = Years (singular)
 perm_general_consent_kit[] = Consent Kit: services and texts
 perm_general_consent_kit[settings] = Consent Kit: settings and design
 perm_general_consent_kit[log] = Consent Kit: log
+perm_general_consent_kit[code] = Consent Kit: service code (HTML, JavaScript, CSP, events, variants)
 consent_kit_check_legal_is_start = A start page is selected as “{0}”. Without a close button the dialog appears as a box on privacy policy and legal notice – <a href="{1}">please choose the correct article</a>.
 consent_kit_dismissible = Show close button (×) in the notice
 consent_kit_dismissible_help = Closing never counts as consent: nothing is loaded and the notice stays hidden until the browser session ends. Without × a decision is required in the dialog – on the privacy policy and legal notice pages it then appears as a box at the chosen position so they stay readable.
@@ -630,3 +631,5 @@ consent_kit_check_necessary = “Necessary” loads without consent – please c
 consent_kit_revision_summary = Summary in the notice
 consent_kit_revision_layout = Presentation
 consent_kit_revision_texts = Texts shown
+consent_kit_code_locked = Only users with the permission "Consent Kit: service code" may change code, events, variants, embed domains and CSP of services. Stored values are kept when saving.
+consent_kit_error_param_chars = The value for "{0}" may only contain letters, digits and . : / ? & = % + , @ # - _.

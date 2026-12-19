@@ -29,8 +29,17 @@ use rex_yrewrite;
 /** Seite "Dienste": Uebersicht, Vorlagen-Auswahl, Dienst- und Gruppenformular. */
 final class ServiceController
 {
+    /** Werte fuer {{param}} ohne Recht consent_kit[code]: nichts, was aus einem String oder Attribut ausbrechen kann. */
+    private const SAFE_PARAM = '~^[\\p{L}\\p{N}_.:/?&=%+,@#-]*$~u';
+
     private rex_csrf_token $csrf;
     private string $lang;
+
+    /** HTML, JavaScript, CSP, Ereignisse, Varianten und Einbettungs-Domains laufen auf allen Seiten – eigenes Recht. */
+    public static function canEditCode(): bool
+    {
+        return (bool) rex::getUser()?->hasPerm('consent_kit[code]');
+    }
 
     public function __construct()
     {
@@ -201,8 +210,27 @@ final class ServiceController
                 $errors[] = rex_i18n::msg('consent_kit_error_param', I18n::pick($param['label'], $this->lang), $param['placeholder']);
             }
         }
+        $canEditCode = self::canEditCode();
+        $old = null;
+        if (!$canEditCode) {
+            foreach ($data['params'] as $key => $value) {
+                if (1 !== preg_match(self::SAFE_PARAM, trim($value))) {
+                    $errors[] = rex_i18n::msg('consent_kit_error_param_chars', (string) $key);
+                }
+            }
+        }
         if ([] !== $errors) {
             return rex_view::error(implode('<br>', $errors));
+        }
+
+        if (!$canEditCode) {
+            // Gespeicherte Werte behalten, egal was gesendet wurde.
+            $old = $id > 0 ? Repository::service($id) : null;
+            foreach (Repository::CODE_FIELDS as $field) {
+                $data[$field] = (string) ($old[$field] ?? '');
+            }
+            $data['embed_hosts'] = (array) ($old['embed_hosts'] ?? []);
+            unset($data['csp']);
         }
 
         $items = [];
@@ -212,8 +240,8 @@ final class ServiceController
                 $items[] = $item;
             }
         }
-        $data['events'] = rex_request::post('events', 'array', []);
-        $variants = array_values(array_filter(rex_request::post('variants', 'array', []), 'is_array'));
+        $data['events'] = $canEditCode ? rex_request::post('events', 'array', []) : (array) ($old['events'] ?? []);
+        $variants = $canEditCode ? array_values(array_filter(rex_request::post('variants', 'array', []), 'is_array')) : null;
         $id = Repository::saveService($id, $data, $items, $variants);
         $this->redirect('service_saved', rex_request::post('save_and_close', 'bool', false) ? '' : 'edit', $id);
     }
@@ -747,6 +775,7 @@ final class ServiceController
             $advanced .= Form::checkbox('service[gcm_signals][]', $signal, in_array($signal, $service['gcm_signals'], true), '', $signal);
         }
         $advanced .= '</div><p class="help-block">' . rex_i18n::msg('consent_kit_gcm_signals_help') . '</p></fieldset>'
+            . (self::canEditCode() ? '' : '<p class="ck-note">' . rex_i18n::msg('consent_kit_code_locked') . '</p><fieldset disabled>')
             . Form::textarea('service[embed_hosts]', rex_i18n::msg('consent_kit_embed_hosts'), implode("\n", $service['embed_hosts']), rex_i18n::rawMsg('consent_kit_embed_hosts_help'), ['rows' => 3, 'class' => 'ck-code', 'spellcheck' => 'false', 'placeholder' => "youtube.com\nyoutube-nocookie.com"]);
 
         // Content Security Policy: erkannte Quellen (Code, Vorlage, Einbettungs-Domains) plus eigene Angaben
@@ -754,6 +783,9 @@ final class ServiceController
         $advanced .= Form::textarea('service[csp]', rex_i18n::msg('consent_kit_csp'), (string) $service['csp'], rex_i18n::rawMsg('consent_kit_csp_help'), ['rows' => 3, 'class' => 'ck-code', 'spellcheck' => 'false', 'placeholder' => 'script-src https://cdn.example.com']);
         if ([] !== $detected) {
             $advanced .= '<p class="help-block">' . rex_i18n::msg('consent_kit_csp_detected') . '</p><pre class="ck-csp-lines">' . rex_escape(Csp::lines($detected)) . '</pre>';
+        }
+        if (!self::canEditCode()) {
+            $advanced .= '</fieldset>';
         }
 
         // „Nur Einbettung mit Platzhalter“: Merkmal plus Gruende, warum der Dienst trotzdem den Hinweis braucht.
@@ -774,6 +806,13 @@ final class ServiceController
         $necessaryIssue = $required ? NecessaryCheck::issue($service) : '';
         if ('' !== $necessaryIssue) {
             $general = '<p class="ck-note ck-note-warn">' . rex_escape(rex_i18n::msg('consent_kit_necessary_warning', $necessaryIssue)) . '</p>' . $general;
+        }
+
+        if (!self::canEditCode()) {
+            $locked = static fn (string $html): string => '<p class="ck-note">' . rex_i18n::msg('consent_kit_code_locked') . '</p><fieldset disabled>' . $html . '</fieldset>';
+            $scripts = $locked($scripts);
+            $eventsTab = $locked($eventsTab);
+            $variantsTab = $locked($variantsTab);
         }
 
         $tabs = [

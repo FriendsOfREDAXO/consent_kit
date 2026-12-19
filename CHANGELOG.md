@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.17.0 – 2026-12-19
+
+Enthält alles aus 1.17.0-beta1 (Content Security Policy mit upkeep, siehe unten) und zusätzlich:
+
+### Features
+
+- **Eigenes Recht für den Code der Dienste:** `consent_kit[code]` („Consent Kit: Code der Dienste“) regelt HTML- und JavaScript-Felder, Ereignisse, Varianten, Einbettungs-Domains und CSP-Quellen. Ohne das Recht sind diese Felder im Dienst-Formular gesperrt und behalten beim Speichern ihren Wert; Name, Beschreibung, Cookies, Domains und Werte wie Tracking-IDs lassen sich weiter pflegen. Werte wie Tracking-IDs dürfen ohne das Recht nur Buchstaben, Ziffern und `. : / ? & = % + , @ # - _` enthalten.
+- **Gesperrte Scripts und Nonce:** `<script type="text/plain" data-consent="…">` bekommt bei der Aktivierung die Nonce der Seite nur noch, wenn es sie schon trägt. Scripts aus Template oder Modul brauchen bei nonce-basierter CSP deshalb `nonce="<?= rex_response::getNonce() ?>"` (siehe [Einbindung](docs/03_einbindung.md#eigene-scripts-sperren)). Die HTML- und JavaScript-Felder der Dienste bekommen die Nonce wie bisher.
+
+### Rückwärtskompatibel
+
+Weitgehend. Beim Update bekommen alle Rollen mit `consent_kit[settings]` einmalig auch `consent_kit[code]`; Rollen nur mit `consent_kit[]` können danach keinen Code mehr ändern – bei Bedarf das Recht ergänzen. Ohne Content Security Policy laufen gesperrte Scripts wie bisher; mit nonce-basierter CSP brauchen gesperrte Scripts im Template die Nonce.
+
 ## 1.17.0-beta1 – 2026-12-06
 
 ### Features

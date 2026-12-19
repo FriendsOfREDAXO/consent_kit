@@ -74,10 +74,13 @@ Zum Hintergrund: § 25 Abs. 1 TDDDG verlangt eine Einwilligung für das Speicher
 
 | Recht | Umfang |
 | --- | --- |
-| `consent_kit[]` | Dienste und Texte |
+| `consent_kit[]` | Dienste und Texte (Name, Anbieter, Beschreibung, Cookies, Domains, Werte wie Tracking-IDs) |
+| `consent_kit[code]` | Code der Dienste: HTML- und JavaScript-Felder, Ereignisse, Varianten, Einbettungs-Domains, CSP-Quellen |
 | `consent_kit[settings]` | Einstellungen und Design |
 | `consent_kit[log]` | Protokoll |
 | Admin | Werkzeuge (Scanner, Katalog, Übernahme), Protokoll bereinigen |
+
+Der Code eines Dienstes läuft auf allen Seiten der Website – `consent_kit[code]` deshalb nur an Personen vergeben, die auch Templates ändern dürften. Ohne dieses Recht sind die Felder im Formular gesperrt, gespeicherte Werte bleiben erhalten, und Werte wie Tracking-IDs dürfen nur Buchstaben, Ziffern und `. : / ? & = % + , @ # - _` enthalten. Beim Update auf 1.17.0 bekommen alle Rollen mit `consent_kit[settings]` das Recht einmalig dazu.
 
 ## Texte
 

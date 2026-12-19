@@ -204,7 +204,8 @@ const core = {
     activateScripts(root = document) {
         for (const blocked of root.querySelectorAll('script[type="text/plain"][data-consent]')) {
             if (!this.has(blocked.dataset.consent)) continue;
-            const script = cloneScript(blocked);
+            // Die Nonce der Seite nur fuer Scripts, die sie schon tragen (aus Template/Modul) – nicht fuer eingeschleuste.
+            const script = cloneScript(blocked, nonce() !== '' && blocked.nonce === nonce());
             script.type = blocked.dataset.type || 'text/javascript';
             if (blocked.dataset.src) script.src = blocked.dataset.src;
             script.removeAttribute('data-consent');
@@ -281,10 +282,12 @@ function run(code, label) {
     }
 }
 
-function cloneScript(source) {
+function cloneScript(source, trusted = true) {
     const script = document.createElement('script');
-    for (const attr of source.attributes) script.setAttribute(attr.name, attr.value);
-    if (nonce()) script.nonce = nonce();
+    for (const attr of source.attributes) {
+        if (attr.name !== 'nonce') script.setAttribute(attr.name, attr.value);
+    }
+    if (trusted && nonce()) script.nonce = nonce();
     script.textContent = source.textContent;
     // Dynamisch eingefuegte externe Scripts sind sonst async und verlieren ihre Reihenfolge.
     if (script.src && !source.hasAttribute('async')) script.async = false;

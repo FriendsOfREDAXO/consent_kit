@@ -417,6 +417,7 @@ consent_kit_text_duration_years_one = Jahre (Einzahl)
 perm_general_consent_kit[] = Consent Kit: Dienste und Texte
 perm_general_consent_kit[settings] = Consent Kit: Einstellungen und Design
 perm_general_consent_kit[log] = Consent Kit: Protokoll
+perm_general_consent_kit[code] = Consent Kit: Code der Dienste (HTML, JavaScript, CSP, Ereignisse, Varianten)
 consent_kit_check_legal_is_start = Als „{0}“ ist eine Startseite gewählt. Ohne Schließen-Schaltfläche erscheint der Dialog auf Datenschutzerklärung und Impressum als Box – <a href="{1}">bitte den richtigen Artikel wählen</a>.
 consent_kit_dismissible = Schließen-Schaltfläche (×) im Hinweis anzeigen
 consent_kit_dismissible_help = Schließen zählt nie als Einwilligung: Es wird nichts geladen, und der Hinweis bleibt bis zum Ende der Browser-Sitzung ausgeblendet. Ohne × muss im Dialog eine Entscheidung getroffen werden – auf den Seiten Datenschutzerklärung und Impressum erscheint er dann als Box an der gewählten Position, damit sie lesbar bleiben.
@@ -630,3 +631,5 @@ consent_kit_check_necessary = „Notwendig“ lädt ohne Einwilligung – bitte 
 consent_kit_revision_summary = Zusammenfassung im Hinweis
 consent_kit_revision_layout = Darstellung
 consent_kit_revision_texts = Angezeigte Texte
+consent_kit_code_locked = Code, Ereignisse, Varianten, Einbettungs-Domains und CSP der Dienste darf nur ändern, wer das Recht „Consent Kit: Code der Dienste“ hat. Die gespeicherten Werte bleiben beim Speichern erhalten.
+consent_kit_error_param_chars = Der Wert für „{0}“ darf nur Buchstaben, Ziffern und . : / ? & = % + , @ # - _ enthalten.
