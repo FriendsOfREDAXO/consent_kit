@@ -165,6 +165,58 @@ consent-kit::part(trigger) { bottom: 5rem; }
 
 „Ablehnen“ muss so leicht erreichbar und so auffällig sein wie „Akzeptieren“. Alle Schaltflächen teilen sich deshalb Klasse und Part – eine einzelne hervorzuheben ist absichtlich nicht vorgesehen. Je nach Platz stehen alle nebeneinander oder alle untereinander; nie steht eine allein in einer Zeile.
 
+## Eigenes Markup
+
+Wer Hinweis und Einstellungen im Markup des eigenen Frameworks (Bootstrap, UIkit, Tailwind …) ausgeben will, statt die Komponente zu gestalten, legt sie selbst in die Seite. Consent Kit zeigt dann diese Elemente statt des eingebauten Dialogs. Wann der Hinweis erscheint, Protokoll, GPC, Fassungen der Dienste, Laden und Widerruf bleiben beim Kit.
+
+**Ausgangspunkt** ist das Fragment `consent_kit/own_markup.php`. Es liefert schlichtes, semantisches HTML mit Klassen `consent-own__…` und ohne Inline-Styles (CSP). Ins Projekt kopieren – gleicher Pfad im Ordner `fragments` eines eigenen AddOns, etwa `project/fragments/consent_kit/own_markup.php` – und dort Klassen und Aufbau anpassen. Ausgabe im Template:
+
+```php
+<?= (new rex_fragment())->parse('consent_kit/own_markup.php') ?>
+```
+
+Die Inhalte kommen aus `Consent::view()`: Texte der aktuellen Sprache, Zusammenfassung der ersten Ebene, Links zu Datenschutzerklärung und Impressum, Gruppen mit Diensten (siehe [API](07_api.md)).
+
+### Attribute
+
+| Attribut | Wirkung |
+| --- | --- |
+| `data-consent-kit="banner"` | Hinweis (erste Ebene). Als `<dialog>` nicht-modal, mit `data-consent-kit-modal` modal. Ein anderes Element bekommt anfangs `hidden`. |
+| `data-consent-kit="settings"` | Einstellungen. Als `<dialog>` modal; der Fokus geht auf `[data-consent-kit-focus]` bzw. `[autofocus]`. |
+| `data-consent-kit-action="accept"` / `"reject"` | Alle akzeptieren / alle ablehnen |
+| `data-consent-kit-action="save"` | Auswahl speichern |
+| `data-consent-kit-action="settings"` / `"close"` / `"withdraw"` | Einstellungen öffnen / ohne Entscheidung schließen / Einwilligung widerrufen |
+| `<input type="checkbox" data-consent-kit-group="…">` | Schalter für alle Dienste einer Gruppe (zeigt „teilweise“ als `indeterminate`) |
+| `<input type="checkbox" data-consent-kit-service="…">` | Schalter für einen Dienst |
+| `data-consent-kit-if="decided"` / `"gpc"` | nur sichtbar, wenn eine Entscheidung vorliegt (z. B. Widerruf) bzw. der Browser GPC sendet |
+
+Es genügt auch nur eines der beiden: Gibt es nur einen eigenen Hinweis, öffnet „Einstellungen“ den eingebauten Dialog. Aktionen funktionieren überall auf der Seite, etwa ein „Alle ablehnen“ im Footer.
+
+### Pflichtfunktionen werden geprüft
+
+Der Hinweis braucht „Alle akzeptieren“, „Alle ablehnen“ und einen Weg zu den Einstellungen (oder „Speichern“ mit Schaltern); die Einstellungen brauchen „Speichern“ und für jeden optionalen Dienst einen Schalter – für den Dienst oder seine Gruppe. Fehlt etwas, meldet die Browser-Konsole, was fehlt, und es erscheint der eingebaute Dialog. So kann ein unvollständiges Template nie dazu führen, dass Besucher nicht ablehnen oder nicht einzeln wählen können.
+
+Was das Kit nicht prüfen kann, liegt beim Projekt: „Ablehnen“ so auffällig gestalten wie „Akzeptieren“ (kein Hervorheben einer Schaltfläche, siehe unten), ausreichender Kontrast, Tastaturbedienung und Fokus.
+
+### Anzeige dem Framework überlassen
+
+Vor dem Zeigen und Verbergen löst das Kit `consentkit:show` bzw. `consentkit:hide` auf `document` aus (`event.detail`: `view`, `element`). Mit `preventDefault()` übernimmt das eigene Script die Anzeige, z. B. ein Bootstrap-Modal:
+
+```js
+document.addEventListener('consentkit:show', (event) => {
+    if (event.detail.view !== 'settings') return;
+    event.preventDefault();
+    bootstrap.Modal.getOrCreateInstance(event.detail.element).show();
+});
+document.addEventListener('consentkit:hide', (event) => {
+    if (event.detail.view !== 'settings') return;
+    event.preventDefault();
+    bootstrap.Modal.getOrCreateInstance(event.detail.element).hide();
+});
+```
+
+Während ein Element angezeigt wird, trägt es `data-consent-kit-view="open"` – nützlich als CSS-Haken.
+
 ## Barrierefreiheit
 
 - Natives `<dialog>`: Fokusfalle, Escape und „Rest der Seite inert“ kommen vom Browser. Escape und das × schließen ohne Entscheidung – nichts wird geladen, der Hinweis bleibt für die Browser-Sitzung ausgeblendet.

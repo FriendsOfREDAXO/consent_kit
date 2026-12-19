@@ -70,17 +70,7 @@ final class Frontend
     public static function componentScripts(array $config): string
     {
         $addon = rex_addon::get('consent_kit');
-        $domain = Consent::domain();
-        $clangId = rex_clang::getCurrentId();
-
-        $links = [];
-        $quiet = false;
-        foreach (['privacy' => ['privacy_policy', $domain['privacy_article_id']], 'imprint' => ['imprint', $domain['imprint_article_id']]] as $key => [$textKey, $articleId]) {
-            if ($articleId > 0 && null !== rex_article::get($articleId, $clangId)) {
-                $links[] = ['key' => $key, 'label' => $config['texts'][$textKey], 'url' => rex_getUrl($articleId, $clangId)];
-                $quiet = $quiet || rex_article::getCurrentId() === $articleId;
-            }
-        }
+        [$links, $quiet] = self::links($config);
 
         $public = $config;
         unset($public['jsDefault'], $public['gcmOptions'], $public['embedOnlyBlockers']);
@@ -100,6 +90,28 @@ final class Frontend
 
         return '<script type="application/json" ' . self::MARKER . '>' . self::json($public) . '</script>'
             . '<script type="module"' . self::nonce() . ' src="' . rex_url::addonAssets('consent_kit', 'consent-kit.js') . '?v=' . rawurlencode($version) . '"></script>';
+    }
+
+    /**
+     * Links zu Datenschutzerklaerung und Impressum der Domain in der aktuellen Sprache – und ob die
+     * aktuelle Seite eine davon ist (dann muss sie ohne Entscheidung lesbar bleiben).
+     *
+     * @param array<string, mixed> $config
+     * @return array{0: list<array{key: string, label: string, url: string}>, 1: bool}
+     */
+    public static function links(array $config): array
+    {
+        $domain = Consent::domain();
+        $clangId = rex_clang::getCurrentId();
+        $links = [];
+        $quiet = false;
+        foreach (['privacy' => ['privacy_policy', $domain['privacy_article_id']], 'imprint' => ['imprint', $domain['imprint_article_id']]] as $key => [$textKey, $articleId]) {
+            if ($articleId > 0 && null !== rex_article::get($articleId, $clangId)) {
+                $links[] = ['key' => $key, 'label' => $config['texts'][$textKey], 'url' => rex_getUrl($articleId, $clangId)];
+                $quiet = $quiet || rex_article::getCurrentId() === $articleId;
+            }
+        }
+        return [$links, $quiet];
     }
 
     /**

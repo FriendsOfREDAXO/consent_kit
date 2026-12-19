@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.18.0-beta1 – unveröffentlicht
+
+### Features
+
+- **Eigenes Markup für Hinweis und Einstellungen:** Enthält die Seite `[data-consent-kit="banner"]` bzw. `[data-consent-kit="settings"]`, zeigt Consent Kit diese Elemente statt des eingebauten Dialogs. Aktionen über `data-consent-kit-action` (`accept`, `reject`, `save`, `settings`, `close`, `withdraw`), Schalter über `data-consent-kit-group` / `data-consent-kit-service`. Vorlage: Fragment `consent_kit/own_markup.php` (ins Projekt kopieren und anpassen), Inhalte aus `Consent::view()`. Fehlt eine Pflichtfunktion (Akzeptieren, Ablehnen, Wahl je Dienst), warnt die Konsole und der eingebaute Dialog erscheint. Abbrechbare Ereignisse `consentkit:show` / `consentkit:hide` überlassen die Anzeige auf Wunsch dem Framework (siehe [Gestaltung](docs/04_design.md#eigenes-markup)).
+
+### Rückwärtskompatibel
+
+Ja. Ohne eigenes Markup in der Seite ändert sich nichts.
+
 ## 1.17.0 – 2026-12-19
 
 Enthält alles aus 1.17.0-beta1 (Content Security Policy mit upkeep, siehe unten) und zusätzlich:

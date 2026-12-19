@@ -14,6 +14,7 @@ Namespace `FriendsOfRedaxo\ConsentKit`.
 | `Consent::oembed(string $html)` | `string` | `<oembed>`-Tags von CKEditor 5/TinyMCE in gesperrte Platzhalter umwandeln. |
 | `Consent::overview(int $headingLevel = 3)` | `string` | Dienste-Übersicht als HTML für die Datenschutzerklärung. |
 | `Consent::state()` | `?array` | Inhalt des Cookies: `id`, `e`, `rev`, `ts`, `a`, `r` – oder `null`. |
+| `Consent::view()` | `array` | Inhalte für [eigenes Markup](04_design.md#eigenes-markup): `texts`, `summary`, `links`, `dismiss`, `groups` (Dienste ohne Code-Felder). Werte nicht escaped. |
 | `Consent::config()` | `array` | Fertige Frontend-Konfiguration für aktuelle Domain und Sprache (aus dem Cache). |
 | `Consent::domain()` | `array` | Domain-Eintrag zum aktuellen Host: `id`, `host`, `privacy_article_id`, `imprint_article_id`. |
 
@@ -133,6 +134,7 @@ document.querySelector('.map-consent button').addEventListener('click', () => {
 | --- | --- |
 | `consentkit:ready` | `{ accepted: [], rejected: [], action: null }` |
 | `consentkit:change` | wie oben, `action` ist `accept_all`, `reject_all`, `custom`, `gpc`, `embed` oder `withdraw` |
+| `consentkit:show`, `consentkit:hide` | `{ view: 'banner' \| 'settings', element }` – nur bei [eigenem Markup](04_design.md#eigenes-markup); abbrechbar |
 
 ### Elemente
 
@@ -146,6 +148,7 @@ document.querySelector('.map-consent button').addEventListener('click', () => {
 | --- | --- |
 | `<script type="text/plain" data-consent="key">` | läuft nach Einwilligung; `data-src` für externe Scripts, `data-type="module"` für Module |
 | `href="#consent-kit"`, `data-consent-kit-open`, `.consent-kit-open`, `.consent_manager-show-box` | öffnet die Einstellungen |
+| `data-consent-kit="banner" \| "settings"`, `data-consent-kit-action`, `data-consent-kit-group`, `data-consent-kit-service`, `data-consent-kit-if` | [eigenes Markup](04_design.md#eigenes-markup) statt des eingebauten Dialogs |
 
 ## Cookie
 
