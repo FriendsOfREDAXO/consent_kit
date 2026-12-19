@@ -34,6 +34,6 @@ Oft ist es sauberer, Standarddienste (Matomo, YouTube, Google Analytics …) fri
 | `Frontend::getCookieList()` / `REX_COOKIEDB[]` | `REX_CONSENT_KIT[output=overview]` |
 | Klasse `consent_manager-show-box` | funktioniert weiter; neu: `href="#consent-kit"` |
 | JS-Ereignis `consent_manager-saved` | `consentkit:change` auf `document` |
-| Cookie `consentmanager` | `consent_kit` – Besucher werden einmal neu gefragt |
+| Cookie `consentmanager` (ab consent_manager 5.10.0 der dort eingestellte Name) | `consent_kit` – Besucher werden einmal neu gefragt |
 
 Schlüssel werden bei der Übernahme auf Kleinbuchstaben, Ziffern und Unterstriche normalisiert (`google-analytics` → `google_analytics`). Aufrufe in Templates entsprechend anpassen.
