@@ -11,6 +11,7 @@ use FriendsOfRedaxo\ConsentKit\Frontend;
 rex_perm::register('consent_kit[]');
 rex_perm::register('consent_kit[settings]');
 rex_perm::register('consent_kit[log]');
+rex_perm::register('consent_kit[code]');
 
 // Namespaced rex_api_function-Klassen muessen explizit registriert werden.
 rex_api_function::register('consent_kit', Save::class);

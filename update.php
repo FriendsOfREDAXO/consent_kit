@@ -50,6 +50,29 @@ if (!$hadThirdCountry) {
     }
 }
 
+/*
+ * 1.17.0: Neues Recht consent_kit[code] fuer HTML, JavaScript, CSP, Ereignisse und Varianten der Dienste.
+ * Einmalig bekommen es alle Rollen, die schon consent_kit[settings] haben; Rollen nur mit consent_kit[]
+ * pflegen Dienste und Texte weiter, aber keinen Code mehr. getVersion() liefert hier noch die alte Version.
+ */
+$addon = rex_addon::get('consent_kit');
+if (rex_version::compare((string) $addon->getVersion(), '1.17.0', '<') && !$addon->getConfig('perm_code_migrated', false) && rex_sql_table::get(rex::getTable('user_role'))->exists()) {
+    foreach (rex_sql::factory()->getArray('SELECT id, perms FROM ' . rex::getTable('user_role')) as $role) {
+        $perms = json_decode((string) $role['perms'], true);
+        if (!is_array($perms) || !is_string($perms['general'] ?? null)) {
+            continue;
+        }
+        $general = '' === trim($perms['general'], '|') ? [] : explode('|', trim($perms['general'], '|'));
+        if (!in_array('consent_kit[settings]', $general, true) || in_array('consent_kit[code]', $general, true)) {
+            continue;
+        }
+        $general[] = 'consent_kit[code]';
+        $perms['general'] = '|' . implode('|', $general) . '|';
+        rex_sql::factory()->setQuery('UPDATE ' . rex::getTable('user_role') . ' SET perms = ? WHERE id = ?', [json_encode($perms), (int) $role['id']]);
+    }
+    $addon->setConfig('perm_code_migrated', true);
+}
+
 // Die gecachte Frontend-Konfiguration stammt aus der alten Version (etwa ohne neue Texte).
 $cache = rex_path::addonCache('consent_kit');
 if (is_dir($cache)) {
