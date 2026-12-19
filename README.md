@@ -14,6 +14,7 @@ Einwilligungsverwaltung für REDAXO: eine neutrale, barrierefreie Web Component 
 - **Erste Ebene konkret:** Zwecke, Zahl der Anbieter und Drittländer in einem Satz unter dem Einleitungstext; je Dienst „Verarbeitung außerhalb der EU/des EWR“.
 - **Protokoll** ohne IP-Adresse und User-Agent, standardmäßig ohne ID im Cookie, mit Schnappschuss dessen, was zur Auswahl stand und wie es angezeigt wurde (Texte, Darstellung); auch „Inhalt einmal laden“ wird vermerkt, Fehlgeschlagenes nachgereicht.
 - **Design-Editor** mit Live-Vorschau, Dark Mode und Kontrastprüfung; Gestaltung über CSS Custom Properties.
+- **Eigenes Markup** für Hinweis und Einstellungen (Fragment als Vorlage, z. B. für Bootstrap oder UIkit); die Pflichtfunktionen prüft das Kit, sonst greift der eingebaute Dialog.
 - **Barrierefrei:** natives `<dialog>`, Fokusführung, Tastaturbedienung, Fokus wird nicht verdeckt (WCAG 2.2 SC 2.4.11), `prefers-reduced-motion`, `forced-colors`.
 
 ## In fünf Minuten

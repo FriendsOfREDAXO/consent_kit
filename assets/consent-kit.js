@@ -35,6 +35,7 @@ const core = {
         for (const group of cfg.groups) {
             for (const service of group.services) {
                 service.required = group.required;
+                service.group = group.key;
                 this.services.set(service.key, service);
                 if (!group.required) this.optional.push(service);
             }
@@ -750,6 +751,51 @@ function loadsOnConsent(service) {
     return ['head', 'body', 'jsAccept', 'jsEvents'].some((field) => (service[field] || '').trim() !== '');
 }
 
+/* ------------------------------------------------------- Eigenes Markup --- */
+
+/*
+ * Statt des eingebauten Dialogs zeigt <consent-kit> Hinweis bzw. Einstellungen aus der Seite, wenn es dort
+ * [data-consent-kit="banner"] bzw. [data-consent-kit="settings"] gibt (z. B. aus dem Fragment
+ * consent_kit/own_markup.php). Wann was erscheint, Protokoll, GPC und Fassungen der Dienste bleiben beim Kit.
+ *
+ * Pflichtfunktionen werden geprueft: Hinweis mit "Alle akzeptieren", "Alle ablehnen" und Weg zu den
+ * Einstellungen (oder Speichern mit Auswahl), Einstellungen mit Speichern und einer Wahl fuer jeden optionalen
+ * Dienst (Schalter fuer Dienst oder Gruppe). Fehlt etwas, warnt die Konsole und der eingebaute Dialog erscheint.
+ */
+const OWN_ACTION = '[data-consent-kit-action]';
+const ownWarned = new Set();
+
+function ownView(view) {
+    const element = document.querySelector(`[data-consent-kit="${view}"]`);
+    if (!element) return null;
+    const has = (action) => !!element.querySelector(`[data-consent-kit-action="${action}"]`);
+    const missing = [];
+    if (view === 'banner') {
+        if (!has('accept')) missing.push('data-consent-kit-action="accept"');
+        if (!has('reject')) missing.push('data-consent-kit-action="reject"');
+        if (!has('settings') && !has('save')) missing.push('data-consent-kit-action="settings"');
+    } else if (!has('save')) {
+        missing.push('data-consent-kit-action="save"');
+    }
+    if (view === 'settings' || has('save')) {
+        for (const service of core.optional) {
+            const choosable = element.querySelector(`input[data-consent-kit-service="${CSS.escape(service.key)}"], input[data-consent-kit-group="${CSS.escape(service.group)}"]`);
+            if (!choosable) missing.push(`data-consent-kit-service="${service.key}"`);
+        }
+    }
+    if (!missing.length) return element;
+    if (!ownWarned.has(view)) {
+        ownWarned.add(view);
+        console.warn(`[consent-kit] Eigenes Markup „${view}“ unvollständig, es fehlt: ${missing.join(', ')}. Der eingebaute Dialog wird verwendet.`);
+    }
+    return null;
+}
+
+/** consentkit:show / consentkit:hide – abbrechbar, damit z. B. ein Modal des Frameworks die Anzeige übernimmt. */
+function ownEvent(name, view, element) {
+    return document.dispatchEvent(new CustomEvent('consentkit:' + name, { cancelable: true, detail: { view, element } }));
+}
+
 
 /* ---------------------------------------------------------- <consent-kit> --- */
 
@@ -827,6 +873,12 @@ class ConsentKitElement extends HTMLElement {
             // Ohne vorliegende Entscheidung ist nichts ausgewaehlt; eine frueher getroffene wird uebernommen.
             this.selection = new Set(core.accepted());
         }
+        const own = ownView(view);
+        if (this.own && this.own !== own) this.hideOwn();
+        if (own) {
+            this.openOwn(view, own);
+            return;
+        }
         this.view = view;
         this.minimized = false;
         const modal = view === 'settings' || this.layout === 'modal';
@@ -885,6 +937,7 @@ class ConsentKitElement extends HTMLElement {
     }
 
     close() {
+        this.hideOwn();
         this.dialog.style.removeProperty('height');
         if (this.dialog.open) this.dialog.close();
         this.dialog.removeAttribute('open');
@@ -897,12 +950,116 @@ class ConsentKitElement extends HTMLElement {
         this.returnFocus = null;
     }
 
+    /** Hinweis bzw. Einstellungen aus eigenem Markup zeigen (siehe ownView()). */
+    openOwn(view, element) {
+        if (this.dialog.open || this.dialog.hasAttribute('open')) {
+            this.dialog.close();
+            this.dialog.removeAttribute('open');
+            this.dialog.innerHTML = '';
+            document.documentElement.style.removeProperty('overflow');
+        }
+        this.view = view;
+        this.minimized = false;
+        this.trigger.hidden = true;
+        const shown = this.own === element;
+        this.own = element;
+        this.syncOwn();
+        if (shown) return;
+        element.dataset.consentKitView = 'open';
+        if (ownEvent('show', view, element)) {
+            element.hidden = false;
+            if (element instanceof HTMLDialogElement && !element.open) {
+                // Einstellungen modal wie im eingebauten Dialog; der Hinweis nur mit data-consent-kit-modal.
+                // Attribut statt show(): der nicht-modale Hinweis soll beim Seitenaufruf keinen Fokus an sich ziehen.
+                if (view === 'settings' || element.hasAttribute('data-consent-kit-modal')) element.showModal();
+                else element.setAttribute('open', '');
+            }
+        }
+        if (element instanceof HTMLDialogElement && !element.consentKitCancel) {
+            element.consentKitCancel = true;
+            element.addEventListener('cancel', (event) => {
+                event.preventDefault();
+                if (this.own === element && (this.view === 'settings' || cfg.dismiss)) this.dismiss();
+            });
+        }
+        // Einstellungen holen den Fokus (wie der eingebaute Dialog), der Hinweis nicht.
+        if (view === 'settings') {
+            const target = element.querySelector('[data-consent-kit-focus], [autofocus]') || element;
+            if (target === element && !element.hasAttribute('tabindex')) element.tabIndex = -1;
+            target.focus({ preventScroll: true });
+        }
+    }
+
+    hideOwn() {
+        const element = this.own;
+        if (!element) return;
+        this.own = null;
+        delete element.dataset.consentKitView;
+        if (ownEvent('hide', this.view, element)) {
+            if (element instanceof HTMLDialogElement && element.open) element.close();
+            element.hidden = true;
+        }
+    }
+
+    /** Schalter im eigenen Markup auf die Auswahl setzen; Gruppen ganz, teilweise oder gar nicht an. */
+    syncOwn() {
+        if (!this.own) return;
+        // data-consent-kit-if="decided" (z. B. Widerruf) bzw. "gpc" (Hinweis auf das Browser-Signal)
+        for (const element of this.own.querySelectorAll('[data-consent-kit-if]')) {
+            const condition = element.dataset.consentKitIf;
+            element.hidden = !(condition === 'decided' ? !!core.state : condition === 'gpc' ? core.gpc : false);
+        }
+        for (const input of this.own.querySelectorAll('input[data-consent-kit-service]')) {
+            const service = core.services.get(input.dataset.consentKitService);
+            input.checked = !!service && (service.required || this.selection.has(service.key));
+            if (service?.required) input.disabled = true;
+        }
+        for (const input of this.own.querySelectorAll('input[data-consent-kit-group]')) {
+            const group = cfg.groups.find((g) => g.key === input.dataset.consentKitGroup);
+            if (!group) continue;
+            if (group.required) {
+                input.checked = true;
+                input.disabled = true;
+                continue;
+            }
+            const on = group.services.filter((s) => this.selection.has(s.key)).length;
+            input.checked = on > 0 && on === group.services.length;
+            input.indeterminate = on > 0 && on < group.services.length;
+        }
+    }
+
+    ownChange(input) {
+        const group = cfg.groups.find((g) => g.key === input.dataset.consentKitGroup);
+        if (group && !group.required) {
+            for (const service of group.services) {
+                input.checked ? this.selection.add(service.key) : this.selection.delete(service.key);
+            }
+        } else if (input.dataset.consentKitService && core.optional.some((s) => s.key === input.dataset.consentKitService)) {
+            input.checked ? this.selection.add(input.dataset.consentKitService) : this.selection.delete(input.dataset.consentKitService);
+        }
+        this.syncOwn();
+    }
+
+    /** Schaltflaechen mit data-consent-kit-action – im eigenen Markup oder sonst auf der Seite. */
+    ownAction(action) {
+        switch (action) {
+            case 'settings': this.open('settings'); break;
+            // Schliessen ohne Entscheidung nur, wo der eingebaute Dialog es auch erlaubt (Einstellung „Schließen erlaubt“).
+            case 'close': if (this.view === 'settings' || (this.view && cfg.dismiss)) this.dismiss(); break;
+            case 'withdraw': core.withdraw(); this.close(); break;
+            case 'accept': this.finish(core.optional.map((s) => s.key), 'accept_all'); break;
+            case 'reject': this.finish([], 'reject_all'); break;
+            case 'save': this.finish([...this.selection], 'custom'); break;
+            default: console.warn(`[consent-kit] Unbekannte Aktion „${action}“.`);
+        }
+    }
+
     /**
      * Klappt den offenen Hinweis zur schwebenden Schaltflaeche zusammen – ohne Entscheidung und ohne ihn fuer
      * die Sitzung auszublenden. Fuer WCAG 2.2 SC 2.4.11, wenn er ein fokussiertes Element verdeckt.
      */
     minimize() {
-        if (this.view !== 'banner') return;
+        if (this.view !== 'banner' || this.own) return;
         this.dialog.style.removeProperty('height');
         if (this.dialog.open) this.dialog.close();
         this.dialog.removeAttribute('open');
@@ -1284,6 +1441,19 @@ if (cfg && !customElements.get('consent-kit')) {
         new MutationObserver(() => core.activateScripts()).observe(document.body, { childList: true, subtree: true });
     };
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
+
+    // Eigenes Markup: Aktionen und Schalter (siehe ownView()).
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest?.(OWN_ACTION);
+        if (!button) return;
+        event.preventDefault();
+        kit()?.ownAction(button.dataset.consentKitAction);
+    });
+    document.addEventListener('change', (event) => {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement) || !input.closest('[data-consent-kit]')) return;
+        if (input.dataset.consentKitService || input.dataset.consentKitGroup) kit()?.ownChange(input);
+    });
 
     document.addEventListener('click', (event) => {
         const opener = event.target.closest?.(OPENERS);

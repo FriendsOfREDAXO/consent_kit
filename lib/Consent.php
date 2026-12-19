@@ -67,6 +67,34 @@ final class Consent
     }
 
     /**
+     * Inhalte fuer eigenes Markup (Fragment consent_kit/own_markup.php): Texte der aktuellen Sprache,
+     * Zusammenfassung der ersten Ebene, Links zu Datenschutzerklaerung und Impressum und die Gruppen mit
+     * ihren Diensten – ohne Code-Felder. Werte sind nicht escaped.
+     *
+     * @return array{texts: array<string, string>, summary: string, links: list<array{key: string, label: string, url: string}>, dismiss: bool, groups: list<array<string, mixed>>}
+     */
+    public static function view(): array
+    {
+        $config = self::config();
+        [$links] = Frontend::links($config);
+        $groups = [];
+        foreach ($config['groups'] as $group) {
+            $group['services'] = array_map(
+                static fn (array $s): array => array_diff_key($s, array_flip(['head', 'body', 'jsAccept', 'jsRevoke', 'jsEvents', 'h', 'gcm', 'hosts'])),
+                $group['services'],
+            );
+            $groups[] = $group;
+        }
+        return [
+            'texts' => $config['texts'],
+            'summary' => $config['summary'],
+            'links' => $links,
+            'dismiss' => (bool) $config['dismiss'],
+            'groups' => $groups,
+        ];
+    }
+
+    /**
      * Inhalt des Consent-Cookies oder null, wenn keiner (gueltig) gesetzt ist. `id` ist leer, wenn die
      * Einwilligungs-ID nicht im Cookie stehen soll (Einstellung `consent_id`).
      *
